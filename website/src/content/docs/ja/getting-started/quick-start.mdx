@@ -1,0 +1,123 @@
+---
+title: クイックスタート
+description: Metro を起動し、leaktrail を実行し、画面を開いて閉じ、最初のリークを読みます。
+sidebar:
+  order: 3
+---
+
+import Terminal from '../../../../components/Terminal.astro';
+
+このページでは、動いているアプリから最初の確認済みリークまでを順に説明します。アプリのプロジェクトに leaktrail が[インストール](/ja/getting-started/install/)済みである必要があります。以下のコマンドの `leaktrail` は `npx leaktrail` と入力してください。
+
+## 1. Metro でアプリを起動する {#1-start-your-app-on-metro}
+
+いつもどおり、シミュレーターかエミュレーター上の開発ビルドでアプリを起動します。
+
+```sh
+npx expo start
+# or
+npx react-native start
+```
+
+## 2. leaktrail を実行する {#2-run-leaktrail}
+
+別のターミナルで、プロジェクトのフォルダーで実行します。
+
+```sh
+npx leaktrail
+```
+
+コマンドなしの `leaktrail` は `leaktrail ui` と同じです。次のことを行います。
+
+- Metro のデバッガー（デフォルトのポートは 8081）を通じてアプリにアタッチします。
+- ブラウザでライブのダッシュボードを開きます（デフォルトは `http://127.0.0.1:4410`）。
+- 同じターミナルに[ターミナル UI](/ja/guides/terminal/)を表示します。
+
+アプリには何もインストールされません。leaktrail はデバッガー接続を通じて、小さなランタイムを実行中の JavaScript に送り込みます。
+
+以降の手順がターミナルでどう見えるかを示します。リポジトリのテストアプリを使った実際のセッションです。
+
+<Terminal src="/casts/leaktrail-ui-ios.cast" title="leaktrail ui --port 8092" caption="実際の実行をテキストとして記録したもの: iPhone 18 Pro シミュレーター上のテストアプリ。2 つの画面がリークし、1 つは問題ありません。Android エミュレーターでも同じ画面になります。" />
+
+:::tip
+Metro が別のポートで動いている場合は `leaktrail --port 8082` を使います。1 つの Metro に複数のアプリがつながっている場合は[複数のデバイス](/ja/guides/several-devices/)を参照してください。
+:::
+
+## 3. 画面を開いて閉じる {#3-open-and-close-screens}
+
+アプリを使います。画面を開いて、戻ります。これを何度か繰り返します。
+
+ダッシュボードのチャートには、閉じたコンポーネントと、アプリ自身の GC がそのうちいくつを解放したかが表示されます。GC の後も保持されている閉じたコンポーネントは **Leak suspects**（リークの疑わしい箇所）に表示されます。
+
+疑わしい箇所はシグナルであり、証拠ではありません。監視中に GC を強制することはありません。
+
+## 4. Check now {#4-check-now}
+
+**Check now** を押します（ターミナルでは `c`）。
+
+- アプリで GC を 1 回実行し、閉じたコンポーネントをすべて一度に判定します。
+- アプリの JS スレッドが数十 ms 一時停止します。画面の描画は続きます。
+
+アプリ自身の GC を待ちたくないときに使います。アプリがアイドルのときに、ダッシュボードがこれを自動で行うこともできます。[Auto check](/ja/guides/dashboard/#auto-check) を参照してください。
+
+## 5. Confirm now {#5-confirm-now}
+
+**Confirm now** を押します（ターミナルでは `s`）。
+
+- Hermes のヒープスナップショットを取得します。アプリの JS スレッドは、ヒープのサイズに応じて **1〜5 秒**一時停止します。
+- 実行前に、ボタンとコストの行に、このアプリがどれくらい一時停止するかが表示されます。[一時停止の推定](/ja/guides/dashboard/#the-pause-estimate-on-confirm)を参照してください。
+- その後、GC ルートから各疑わしい箇所への最短パスを求め、ツールだけが保持している参照を除外します。
+
+:::caution
+Confirm はアプリを数秒間一時停止させます。誰かが作業中のセッションではなく、テスト用のインスタンスで使ってください。
+:::
+
+<details>
+<summary>なぜ Confirm はアプリを一時停止させるのですか？</summary>
+
+ヒープスナップショットは、JS ヒープ内のすべてのオブジェクトと、それらの間のすべての参照のコピーです。Hermes は JS スレッドを止めた状態でこれを書き出すので、コピー中にオブジェクトは変わりません。一時停止はヒープとともに長くなります。約 21 MB のヒープで約 1〜2 秒、約 72 MB のヒープで約 4.5 秒です（シミュレーターとエミュレーターで実測）。監視と Check now がスナップショットを取ることはありません。[コスト](/ja/concepts/cost/)を参照してください。
+
+</details>
+
+## 6. 最初のリークを読む {#6-read-the-first-leak}
+
+各リークは保持パスから始まります。同じレポートをテキスト形式（`leaktrail check` または `leaktrail run` の出力）で見ると次のようになります。
+
+```
+LEAKS (1)
+  L1  TimerScreen            timer                3.0 KB  (1.0 KB/visit)  3/3 visits — grows every visit
+      where    App > TimerScreen
+      culprit  src/TimerScreen.tsx:12 — setInterval callback is still scheduled (never cleared)
+      path     fn src/TimerScreen.tsx:12 → TimerScreen
+      id       timer:TimerScreen@src/TimerScreen.tsx:12
+```
+
+読み方:
+
+| 部分 | 意味 |
+|---|---|
+| `L1` | このレポート内でのリークの id。 |
+| `TimerScreen` | 解放されるべきだったコンポーネント。 |
+| `timer` | [リークの種類](/ja/reference/leak-types/)。 |
+| `3.0 KB` | 保持バイト数。この参照がなくなれば解放されるメモリです。 |
+| `(1.0 KB/visit)` | 保持バイト数を訪問回数で割った値。 |
+| `3/3 visits — grows every visit` | 3 回の訪問の後に 3 つのインスタンスが保持されている。訪問のたびに 1 つずつ増えています。 |
+| `where` | React ツリー内でのコンポーネントの位置。 |
+| `culprit` | パス上にあるアプリ自身の最後のコード。ソースマップから得た `file:line` と、そのコードが何をしたかを示します。 |
+| `path` | GC ルートからコンポーネントまでの保持パス（短縮したもの）。 |
+| `id` | リークの**シグネチャ**。実行やマシンが変わっても同じです。[ベースライン](/ja/e2e/overview/#baselines)と[無視ルール](/ja/guides/accepting-leaks/)に使います。 |
+
+この例では、effect のクリーンアップで interval をクリアすれば直ります: `return () => clearInterval(id)`。
+
+## ターミナルだけで使いたい場合 {#prefer-the-terminal-only}
+
+```sh
+leaktrail watch      # prints suspects as the app's own GCs find them; never pauses the app
+leaktrail check      # takes a snapshot now and prints the report (exit 1 on leaks)
+```
+
+## 次に読むもの {#next}
+
+- [ダッシュボード](/ja/guides/dashboard/)
+- [リークの種類と修正方法](/ja/reference/leak-types/)
+- [E2E テストと CI](/ja/e2e/overview/)

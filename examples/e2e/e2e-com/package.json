@@ -1,0 +1,10 @@
+{
+  "name": "leaktrail-e2e-com-example",
+  "private": true,
+  "type": "module",
+  "description": "e2e.com tests for the repository's test app, run under leaktrail e2e",
+  "devDependencies": {
+    "@e2e-dev/mobile": "^0.13.1",
+    "e2e": "^0.26.1"
+  }
+}

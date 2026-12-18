@@ -1,0 +1,11 @@
+# Restarts the app first (leaktrail must re-attach), visits the listener screen
+# twice, and leaves the judging to `leaktrail e2e` after the run.
+appId: dev.leaktrail.spike0
+---
+- launchApp:
+    stopApp: true
+- repeat:
+    times: 2
+    commands:
+      - tapOn: "listener"
+      - tapOn: { text: "home", index: 0 }

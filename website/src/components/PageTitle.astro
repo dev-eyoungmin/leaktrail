@@ -1,0 +1,40 @@
+---
+// The page title, plus "Copy page": the page's Markdown, for pasting into a
+// coding agent. llms.txt lists every page for agents (starlight-llms-txt).
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+const route = Astro.locals.starlightRoute;
+const md = `# ${route.entry.data.title}\n\n${route.entry.body ?? ''}`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// button text per page language (the site's other UI text comes from Starlight)
+const TEXT = {
+  en: { copy: 'Copy page', copied: 'Copied', failed: 'Copy failed' },
+  ko: { copy: '페이지 복사', copied: '복사됨', failed: '복사 실패' },
+  ja: { copy: 'ページをコピー', copied: 'コピーしました', failed: 'コピーできません' },
+  'zh-CN': { copy: '复制页面', copied: '已复制', failed: '复制失败' },
+};
+const t = TEXT[route.lang as keyof typeof TEXT] ?? TEXT.en;
+---
+<div class="lt-title">
+  <Default />
+  <div class="lt-page-actions">
+    <button type="button" class="lt-copy-page" data-md={md} data-copy={t.copy} data-copied={t.copied} data-failed={t.failed}>{t.copy}</button>
+    <a href={base + '/llms.txt'}>llms.txt</a>
+  </div>
+</div>
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.lt-copy-page')) {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.md || ''); b.textContent = b.dataset.copied || 'Copied'; }
+      catch { b.textContent = b.dataset.failed || 'Copy failed'; }
+      setTimeout(() => (b.textContent = b.dataset.copy || 'Copy page'), 1500);
+    });
+  }
+</script>
+<style>
+  .lt-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .lt-page-actions { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.6rem; flex-shrink: 0; font-size: 0.82rem; }
+  .lt-page-actions a { color: var(--sl-color-gray-3); }
+  .lt-copy-page { font: inherit; color: var(--sl-color-white); background: transparent; border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.3rem 0.7rem; cursor: pointer; }
+  .lt-copy-page:hover { border-color: var(--sl-color-gray-4); }
+  @media (max-width: 50rem) { .lt-page-actions a { display: none; } }
+</style>

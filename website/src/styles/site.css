@@ -1,0 +1,128 @@
+/* The dashboard's colours: neutral ink and grey, blue for links, red only for leaks. */
+:root {
+  /* one typeface for Latin + Korean (Pretendard, see public/fonts/pretendard); Japanese and Chinese
+     keep their own system face for their script (below) */
+  --sl-font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --sl-font-mono: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  --sl-text-h1: 2.125rem;
+  --sl-text-h2: 1.5rem; /* was about as big as the page title */
+  --sl-text-h3: 1.1875rem;
+  --sl-text-h4: 1.0625rem;
+}
+/* Pretendard only for Latin there ('LT Latin'), so 「」，keep the CJK face */
+:root:lang(ja) { --sl-font: 'LT Latin', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif; }
+:root:lang(zh-CN) { --sl-font: 'LT Latin', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; }
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e8f1fe;
+  --sl-color-accent: #1b6fe0;
+  --sl-color-accent-high: #12408a;
+  --sl-color-white: #141416;
+  --sl-color-gray-1: #26262a;
+  --sl-color-gray-2: #3d3d43;
+  --sl-color-gray-3: #5f5f66;
+  --sl-color-gray-4: #8b8b93;
+  --sl-color-gray-5: #e7e7ea;
+  --sl-color-gray-6: #f0f0f2;
+  --sl-color-gray-7: #f6f6f7;
+}
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #132544;
+  --sl-color-accent: #5c9bf0;
+  --sl-color-accent-high: #c9defc;
+  --sl-color-black: #121214;
+}
+
+/* Landing page: calm, no effects. */
+.hero { padding-block: 3rem 2rem; }
+.hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -0.02em; line-height: 1.15; }
+.hero .tagline { color: var(--sl-color-gray-3); max-width: 34rem; }
+.hero img { border-radius: 12px; border: 1px solid var(--sl-color-gray-5); }
+.lt-points { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem 2rem; margin-top: 1.5rem; }
+.lt-points h3 { font-size: 1rem; margin: 0 0 0.25rem; }
+.lt-points p { margin: 0; color: var(--sl-color-gray-3); font-size: 0.95rem; }
+.lt-status { font-size: 0.9rem; color: var(--sl-color-gray-3); border-left: 3px solid var(--sl-color-gray-5); padding-left: 0.75rem; }
+.sl-markdown-content img.lt-shot { border-radius: 10px; border: 1px solid var(--sl-color-gray-5); }
+
+/* header logo at text size */
+.site-title img { height: 1.6rem; width: auto; }
+/* hero picture: show the whole screenshot, never crop */
+.hero > img, .hero img { width: 100%; height: auto; max-height: none; object-fit: contain; }
+/* feature list: no stacking margin between grid cells */
+.sl-markdown-content .lt-points > div { margin: 0; }
+/* tips in the site's blue instead of purple */
+.starlight-aside--tip { --sl-color-asides-text-accent: var(--sl-color-accent-high); --sl-color-asides-border: var(--sl-color-accent); background-color: var(--sl-color-accent-low); }
+.sl-markdown-content .lt-hero-shot { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--sl-color-gray-5); }
+.sl-markdown-content td code { white-space: nowrap; }
+
+/* Primary button in ink, like the dashboard's "Confirm now"; secondary is outlined. */
+.sl-link-button.primary { background: var(--sl-color-white); border-color: var(--sl-color-white); color: var(--sl-color-black); }
+.sl-link-button.secondary { border-color: var(--sl-color-gray-5); color: var(--sl-color-white); }
+/* splash: short, centred */
+[data-has-hero] .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 4rem 1rem; }
+[data-has-hero] .hero .stack, [data-has-hero] .hero .copy { align-items: center; text-align: center; }
+[data-has-hero] .hero h1 { max-width: 42rem; }
+[data-has-hero] .hero .tagline { max-width: 36rem; }
+[data-has-hero] .hero .actions { justify-content: center; }
+[data-has-hero] .lt-status { max-width: 46rem; margin-inline: auto; border: 0; padding: 0; text-align: center; }
+/* collapsible explanations */
+.sl-markdown-content details { border: 1px solid var(--sl-color-gray-5); border-radius: 8px; padding: 0.6rem 0.9rem; }
+.sl-markdown-content details summary { cursor: pointer; font-weight: 600; }
+.sl-markdown-content details[open] summary { margin-bottom: 0.5rem; }
+/* notes in grey, not lavender */
+.starlight-aside--note { --sl-color-asides-text-accent: var(--sl-color-white); --sl-color-asides-border: var(--sl-color-gray-4); background-color: var(--sl-color-gray-6); }
+/* the recording's big start button would cover the text; the bar below has play */
+.lt-term .ap-overlay-start { display: none; }
+
+/* Page changes: the browser keeps the old page on screen until the new one is ready and
+   swaps in one step (cross-document view transition), with no fade or slide. */
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+
+/* Header (mock/header-v1, 12-17) */
+/* one surface: the page colour with a hairline, not a grey (light) / blue-grey (dark) band */
+header.header { background-color: var(--sl-color-bg); border-bottom-color: var(--sl-color-hairline); }
+/* the divider only separates social links from the selects; hide it while there are none */
+header .social-icons:not(:has(a)) { display: none; }
+/* pages without a sidebar (the landing) have no menu on phones: keep language and theme in the header */
+@media (max-width: 50rem) {
+  :root:not([data-has-sidebar]) header .right-group { display: flex; gap: 0.25rem; }
+  :root:not([data-has-sidebar]) header starlight-theme-select select,
+  :root:not([data-has-sidebar]) header starlight-lang-select select { font-size: 0.8125rem; }
+  :root:not([data-has-sidebar]) header .site-title img { height: 1.35rem; width: auto; }
+}
+/* the search box starts where it does on doc pages, so it does not jump between them: the doc
+   pages' first header column (Starlight Header.astro, with a sidebar, a table of contents and the
+   45rem doc content width; the landing itself uses a wider content width) */
+@media (min-width: 50rem) {
+  :root:not([data-has-sidebar]) header .header {
+    grid-template-columns: minmax(calc(var(--sl-sidebar-width) - var(--sl-nav-pad-x) + max(0rem, (100% - 2 * var(--sl-sidebar-width) - 45rem) / 2 - var(--sl-nav-gap))), auto) 1fr auto;
+  }
+}
+
+/* Type (mock/site-v3, 12-17) */
+/* Korean breaks between words, not inside them */
+:root:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
+:root:lang(ja) body, :root:lang(zh-CN) body { line-break: strict; }
+/* headings: semibold, no negative tracking on CJK, more room above than below */
+.sl-markdown-content :is(h1, h2, h3, h4) { font-weight: 650; letter-spacing: -0.011em; line-height: 1.35; }
+:root:is(:lang(ko), :lang(ja), :lang(zh-CN)) .sl-markdown-content :is(h1, h2, h3, h4),
+:root:is(:lang(ko), :lang(ja), :lang(zh-CN)) h1#_top { letter-spacing: 0; }
+.sl-markdown-content h2 { margin-top: 2.75rem; }
+.sl-markdown-content :is(h2, h3) + * { margin-top: 0.75rem; }
+h1#_top { font-weight: 700; font-size: var(--sl-text-h1); line-height: 1.25; }
+:root:not(:is(:lang(ko), :lang(ja), :lang(zh-CN))) h1#_top { letter-spacing: -0.015em; }
+/* body: steadier; CJK a little more line height */
+.sl-markdown-content { font-size: 1rem; line-height: 1.7; }
+:root:is(:lang(ko), :lang(ja), :lang(zh-CN)) .sl-markdown-content { line-height: 1.8; }
+.sl-markdown-content :not(pre) > code { font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 4px; }
+.sl-markdown-content pre, .expressive-code pre { font-size: 0.875rem; line-height: 1.65; }
+/* sidebar: quiet selection (tint + accent text, not a solid blue block); smaller group names */
+.sidebar-content a[aria-current='page'] { background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); font-weight: 600; }
+:root[data-theme='dark'] .sidebar-content a[aria-current='page'] { color: var(--sl-color-white); }
+.sidebar-content summary .group-label .large { font-size: 0.8125rem; font-weight: 600; color: var(--sl-color-gray-3); letter-spacing: 0.01em; }
+.sidebar-content a { font-size: 0.9375rem; }
+.sidebar-content ul ul { border-inline-start-color: var(--sl-color-hairline-light); }
+/* right-hand contents: smaller */
+starlight-toc h2, mobile-starlight-toc h2 { font-size: 0.8125rem; font-weight: 600; color: var(--sl-color-gray-3); }
+starlight-toc a { font-size: 0.8125rem; }

@@ -1,0 +1,25 @@
+{
+  // The dashboard page's script (docs/33 §5.4): a classic script in the browser (DOM types,
+  // no Node), compiled to dist/ui/app.js, which the dashboard and saved reports serve. It
+  // must stay a script (no top-level import/export; "moduleDetection": "legacy" keeps it one),
+  // so types from lib/ come through `import('…')` type expressions. Its type names share the
+  // global scope with the DOM's (hence LeakReport, not Report). The lib/ files those types live
+  // in are part of this program and are emitted too, with the same output as the main build.
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "legacy",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": [],
+    "skipLibCheck": true,
+    "strict": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "..",
+    "outDir": "../../dist"
+  },
+  "files": ["app.ts"]
+}

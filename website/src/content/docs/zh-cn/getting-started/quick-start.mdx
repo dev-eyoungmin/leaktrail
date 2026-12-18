@@ -1,0 +1,123 @@
+---
+title: 快速开始
+description: 启动 Metro，运行 leaktrail，打开并关闭页面，读懂你的第一个泄漏。
+sidebar:
+  order: 3
+---
+
+import Terminal from '../../../../components/Terminal.astro';
+
+本页带你从一个正在运行的应用走到第一个经确认的泄漏。你需要先在应用项目中[安装](/zh-cn/getting-started/install/) leaktrail。下面命令中的 `leaktrail` 请输入为 `npx leaktrail`。
+
+## 1. 在 Metro 上启动应用 {#1-start-your-app-on-metro}
+
+像平常一样启动应用，在模拟器上使用开发构建：
+
+```sh
+npx expo start
+# or
+npx react-native start
+```
+
+## 2. 运行 leaktrail {#2-run-leaktrail}
+
+在另一个终端中，进入你的项目文件夹：
+
+```sh
+npx leaktrail
+```
+
+不带命令的 `leaktrail` 与 `leaktrail ui` 相同。它会：
+
+- 通过 Metro 的调试器连接到应用（默认端口 8081）；
+- 在浏览器中打开实时仪表盘（默认 `http://127.0.0.1:4410`）；
+- 在同一个终端中显示[终端 UI](/zh-cn/guides/terminal/)。
+
+应用中不会安装任何东西。leaktrail 通过调试器连接把它的小型运行时发送到正在运行的 JavaScript 中。
+
+下面是接下来几步在终端中的样子：使用仓库中测试应用的一次真实会话。
+
+<Terminal src="/casts/leaktrail-ui-ios.cast" title="leaktrail ui --port 8092" caption="从一次真实运行中以文本形式录制：测试应用运行在 iPhone 18 Pro 模拟器上。两个页面泄漏，一个是干净的。Android 模拟器显示的是同样的页面。" />
+
+:::tip
+Metro 在其他端口？使用 `leaktrail --port 8082`。一个 Metro 上有多个应用？参见[多台设备](/zh-cn/guides/several-devices/)。
+:::
+
+## 3. 打开并关闭页面 {#3-open-and-close-screens}
+
+使用应用。打开一个页面，然后返回。重复几次。
+
+仪表盘上的图表显示已关闭的组件，以及应用自身的 GC 释放了多少。在一次 GC 之后仍被持有的已关闭组件会列在 **Leak suspects**（疑似泄漏）下。
+
+疑似泄漏是一个信号，不是证据。观察本身从不强制触发 GC。
+
+## 4. Check now {#4-check-now}
+
+按 **Check now**（或在终端中按 `c`）。
+
+- 它在应用中运行一次 GC，并一次性判定所有已关闭的组件。
+- 应用的 JS 线程会暂停几十 ms。页面仍会继续绘制。
+
+当你不想等待应用自身的 GC 时使用它。应用空闲时，仪表盘也可以替你做这件事：参见 [Auto check](/zh-cn/guides/dashboard/#auto-check)。
+
+## 5. Confirm now {#5-confirm-now}
+
+按 **Confirm now**（或在终端中按 `s`）。
+
+- 它会拍摄一个 Hermes 堆快照。应用的 JS 线程会暂停 **1–5 s**，取决于堆的大小。
+- 运行之前，按钮和开销行会显示这个应用将暂停多久。参见[暂停时间估算](/zh-cn/guides/dashboard/#the-pause-estimate-on-confirm)。
+- 然后它找出从 GC 根到每个疑似泄漏的最短路径，并排除仅由工具持有的引用。
+
+:::caution
+Confirm 会让应用暂停数秒。请使用测试实例，不要在别人正在使用的会话中运行。
+:::
+
+<details>
+<summary>为什么 Confirm 会暂停应用？</summary>
+
+堆快照是 JS 堆中每个对象以及它们之间每个引用的副本。Hermes 在 JS 线程停止时写入它，这样对象在复制过程中不会变化。暂停时间随堆的大小增长：约 21 MB 的堆大约 1–2 s，约 72 MB 的堆大约 4.5 s（在模拟器上实测）。观察和 Check now 从不拍摄快照。参见[开销](/zh-cn/concepts/cost/)。
+
+</details>
+
+## 6. 读懂第一个泄漏 {#6-read-the-first-leak}
+
+每个泄漏都以它的保留路径开头。同一份报告的文本形式（来自 `leaktrail check` 或 `leaktrail run`）如下：
+
+```
+LEAKS (1)
+  L1  TimerScreen            timer                3.0 KB  (1.0 KB/visit)  3/3 visits — grows every visit
+      where    App > TimerScreen
+      culprit  src/TimerScreen.tsx:12 — setInterval callback is still scheduled (never cleared)
+      path     fn src/TimerScreen.tsx:12 → TimerScreen
+      id       timer:TimerScreen@src/TimerScreen.tsx:12
+```
+
+阅读方法：
+
+| 部分 | 含义 |
+|---|---|
+| `L1` | 该泄漏在这份报告中的 id。 |
+| `TimerScreen` | 本应被释放的组件。 |
+| `timer` | [泄漏类型](/zh-cn/reference/leak-types/)。 |
+| `3.0 KB` | 保留字节数：如果这个引用消失，将被释放的内存。 |
+| `(1.0 KB/visit)` | 保留字节数除以访问次数。 |
+| `3/3 visits — grows every visit` | 3 次访问后有 3 个实例被持有：每次多一个。 |
+| `where` | 该组件在 React 树中的位置。 |
+| `culprit` | 路径上你的应用的最后一段代码，附带来自 source map 的 `file:line`，以及它做了什么。 |
+| `path` | 从 GC 根到该组件的保留路径（已缩短）。 |
+| `id` | 该泄漏的**签名**。它在不同运行和不同机器之间保持不变。用于[基线](/zh-cn/e2e/overview/#baselines)和[忽略规则](/zh-cn/guides/accepting-leaks/)。 |
+
+在这个例子中，修复方法是在 effect 的清理函数中清除 interval：`return () => clearInterval(id)`。
+
+## 只想用终端？ {#prefer-the-terminal-only}
+
+```sh
+leaktrail watch      # prints suspects as the app's own GCs find them; never pauses the app
+leaktrail check      # takes a snapshot now and prints the report (exit 1 on leaks)
+```
+
+## 下一步 {#next}
+
+- [仪表盘](/zh-cn/guides/dashboard/)
+- [泄漏类型与修复](/zh-cn/reference/leak-types/)
+- [E2E 测试与 CI](/zh-cn/e2e/overview/)

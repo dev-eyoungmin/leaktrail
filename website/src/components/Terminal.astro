@@ -1,0 +1,34 @@
+---
+// A recorded terminal session, replayed as text (asciinema format), not a GIF.
+// The recording is a real `leaktrail` run (see public/casts/README.md).
+// Plays when scrolled into view; with reduced motion it shows the last frame.
+interface Props { src: string; cols?: number; rows?: number; title?: string; poster?: string; caption?: string }
+const { src, cols = 100, rows = 24, title = 'Terminal', poster = 'npt:0:50', caption } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<figure class="lt-term not-content">
+  <div class="lt-term-bar"><span>{title}</span></div>
+  <div class="lt-term-player" data-src={base + src} data-cols={cols} data-rows={rows} data-poster={poster} role="img" aria-label={caption || title}></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  import * as AsciinemaPlayer from 'asciinema-player';
+  import 'asciinema-player/dist/bundle/asciinema-player.css';
+  import '../styles/terminal.css';
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const el of document.querySelectorAll<HTMLElement>('.lt-term-player')) {
+    const d = el.dataset;
+    const player = AsciinemaPlayer.create(d.src!, el, {
+      cols: Number(d.cols), rows: Number(d.rows), fit: 'width', theme: 'leaktrail',
+      idleTimeLimit: 1.5, loop: !still, autoPlay: false, preload: true,
+      poster: still ? d.poster : 'npt:0:0', controls: true,
+      terminalFontFamily: "'SF Mono', ui-monospace, Menlo, Consolas, monospace", terminalLineHeight: 1.3,
+    });
+    if (still) continue;
+    new IntersectionObserver((entries, io) => {
+      if (entries.some((e) => e.isIntersecting)) { player.play(); io.disconnect(); }
+    }, { threshold: 0.4 }).observe(el);
+  }
+</script>
+

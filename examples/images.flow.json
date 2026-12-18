@@ -1,0 +1,9 @@
+{
+  "name": "images screen",
+  "visits": 4,
+  "setup": [{ "eval": "__spike_nav('home')", "wait": 300 }],
+  "visit": [
+    { "eval": "__spike_nav('images')", "wait": 600 },
+    { "eval": "__spike_nav('home')", "wait": 400 }
+  ]
+}

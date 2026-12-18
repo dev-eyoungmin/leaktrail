@@ -1,0 +1,21 @@
+{
+  "name": "leaktrail-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/starlight": "^0.43.3",
+    "asciinema-player": "^3.19.0",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6",
+    "starlight-llms-txt": "^0.12.0"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
+  }
+}

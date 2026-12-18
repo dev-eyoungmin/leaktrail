@@ -1,0 +1,58 @@
+# Tests, type check, package contents and docs site build.
+# Device checks (simulator, emulator) are not run here: they need a running app
+# and Metro, see website/src/content/docs/e2e/ci.md.
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm ci
+        working-directory: packages/cli
+      # a test loads the built runtime; the build is kept in the repository, so it
+      # must match its source
+      - run: npm run build:runtime
+      - name: runtime build matches its source
+        run: git diff --exit-code packages/runtime/dist
+      - run: npm test
+      - run: npm run typecheck
+      # npm pack copies the injected runtime and the simulator dylib into the
+      # package; the dylib needs Xcode, so this step runs on macOS only
+      - name: build simulator dylib
+        if: runner.os == 'macOS'
+        run: sh packages/native-ios/build.sh
+      - name: package contents
+        if: runner.os == 'macOS'
+        working-directory: packages/cli
+        run: |
+          npm pack --dry-run --json > "$RUNNER_TEMP/pack.json"
+          node -e "const f=require(process.argv[1])[0].files.map(x=>x.path);const need=['dist/bin/leaktrail.js','dist/lib/analyze.js','assets/inject.js','assets/leaktrail-native.dylib','assets/SKILL.md','dist/ui/app.js','ui/index.html','dist/e2e-client.d.ts'];const miss=need.filter(p=>!f.includes(p));if(miss.length){console.error('missing from package:',miss.join(', '));process.exit(1)}console.log(f.length,'files in package')" "$RUNNER_TEMP/pack.json"
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: website
+      # translations (ko, ja, zh-cn) match the English pages: headings, code blocks, links
+      - run: node scripts/check-i18n.mjs
+        working-directory: website
+      - run: npm run build
+        working-directory: website
+      # bold markers that did not render (e.g. `**Ignore…**를`)
+      - run: node scripts/check-rendered.mjs
+        working-directory: website

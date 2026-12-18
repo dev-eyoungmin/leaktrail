@@ -1,0 +1,2 @@
+# build output kept in the repository (a checkout runs the CLI from it): not source
+packages/runtime/dist/** linguist-generated=true

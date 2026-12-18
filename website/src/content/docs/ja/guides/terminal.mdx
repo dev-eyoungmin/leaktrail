@@ -1,0 +1,118 @@
+---
+title: ターミナル
+description: ダッシュボードと一緒に動くターミナル UI とそのキー、そしてシンプルな `leaktrail watch` コマンド。
+sidebar:
+  order: 2
+---
+
+import Terminal from '../../../../components/Terminal.astro';
+
+leaktrail には 2 つのターミナル表示があります。
+
+| コマンド | 得られるもの | アプリを一時停止させるか |
+|---|---|---|
+| `leaktrail` または `leaktrail ui` | ブラウザのダッシュボードと並んで動く**ターミナル UI**。Check now、Confirm などのキーがあります。 | チェックまたは確認をしたときと、auto check のときだけ |
+| `leaktrail watch` | シンプルな行出力: アプリ自身の GC が見つけた疑わしい箇所。キーはありません。 | しない |
+
+## ターミナル UI {#the-terminal-ui}
+
+`leaktrail`（または `leaktrail ui`）を実行します。ターミナルには leaktrail のマーク、3 つのステータス行、イベントの一覧が表示されます。ダッシュボードも同時に動き、同じイベントを表示します。
+
+<Terminal src="/casts/leaktrail-ui-ios.cast" title="leaktrail ui --port 8092" caption="実際のセッションをテキストで再生したもの: アプリを待ち、アタッチし、画面が閉じ、疑わしい箇所と auto check が出た後、c（check now）と s（confirm）で 2 つのリークを file:line 付きで見つけます。iPhone 18 Pro シミュレーターで記録。Android エミュレーターでも同じ画面になります。" />
+
+### ステータス行 {#status-rows}
+
+| 行 | 意味 |
+|---|---|
+| **Dashboard** | ダッシュボードのアドレス。「opened in your browser」または「press o to open」。 |
+| **App** | アタッチしているアプリ: アプリ id、デバイス、OS、React Native のバージョン。緑の点は接続中を意味します。 |
+| **Confirm** | Confirm の準備ができているか、そしてアプリをどれくらい一時停止させるか。「(14 MB heap)」は、その数値がヒープから求めた推定値であることを、「(measured at the last Confirm)」は実測値であることを示します。[一時停止の推定](/ja/guides/dashboard/#the-pause-estimate-on-confirm)を参照してください。 |
+| **Memory** | アプリ全体のメモリを種類別に表示します。アプリの外側から 10 秒ごとに読み取ります（利用できる場合）。 |
+
+### イベント {#events}
+
+各行には時刻、種類、短いテキストがあります。疑わしい箇所とリークは赤で表示されます。
+
+| 種類 | 意味 |
+|---|---|
+| `connected` | leaktrail がアプリにアタッチしました。 |
+| `reloaded` | アプリがリロードされました。leaktrail は新しい JS ランタイムを監視します。 |
+| `closed` | 画面が閉じました。コンポーネントの数も示します。 |
+| `checked` | GC が実行されました（Check now または auto check）。解放された数、まだ保持されている数、JS スレッドがブロックされた時間を示します。`· auto` は auto check を表します。 |
+| `suspect` | 閉じたコンポーネントが GC の後もまだ保持されているか、`setState` を呼び続けています。まだ証拠ではありません。 |
+| `confirm` | ヒープスナップショットを取得中です。予想される一時停止時間も示します。 |
+| `confirmed` | Confirm でリークは見つかりませんでした。 |
+| `leak` | 確認済みのリーク: id、コンポーネント、種類、サイズ、原因箇所のファイル。次の行に、ダッシュボード上のそのページへのリンクがあります。 |
+| `working` | 閉じた画面が更新を続けています（閉じた後の `setState`）。 |
+| `memory` | 画面を訪問するたびにアプリのメモリが上がりました。 |
+| `growth` | 増加チェックの手順と結果。`native` で始まる行は、誰がネイティブメモリを保持しているかを示します。 |
+| `copied` | コーディングエージェント向けの要約をクリップボードにコピーしました。 |
+| `not now` | 操作を実行できませんでした（たとえば、すでにチェックが実行中）。 |
+
+### キー {#keys}
+
+アプリが接続されているとき:
+
+| キー | 操作 |
+|---|---|
+| `o` | ブラウザでダッシュボードを開きます。 |
+| `c` | Check now: GC を 1 回実行し、閉じたコンポーネントをすべて判定します（数十 ms）。 |
+| `s` | Confirm: ヒープスナップショットを取得します（1〜5 秒の一時停止）。 |
+| `a` | コーディングエージェント向けの要約をクリップボードにコピーします（`pbcopy`、`clip`、`wl-copy`、`xclip` のいずれか）。 |
+| `g` | 増加チェック。1 回目に押すと 1 回目のスナップショットを取得します。画面を 3 回以上開いて閉じてから、もう一度 `g` を押します。leaktrail が訪問回数を数えられなかった場合は、`1`〜`9` を押すよう求められます。 |
+| `1`〜`9` | 複数のアプリがある場合: `c`、`s`、`a`、`g` の対象にするアプリを選びます。 |
+| `q` または `Ctrl+C` | 終了します。最後のイベントはターミナルのスクロールバックに残ります。 |
+
+アプリが接続されていないときは、`o`（ダッシュボードを開く）と `q`（終了）だけが使えます。
+
+### 1 つの Metro に複数のアプリ {#several-apps-on-one-metro}
+
+`--device` を渡し、それが複数のアプリに一致する場合やどれにも一致しない場合、ターミナルはその旨を伝えてアプリを一覧し、番号を押して選びます。次回使うフラグも表示します。
+
+<Terminal src="/casts/leaktrail-choose.cast" rows={16} poster="npt:0:6" title="leaktrail ui --port 8092 --device iphone" caption="実際の実行: Metro 上に &quot;iphone&quot; に一致するアプリがないため、ターミナルがアプリの一覧と次回用のフラグを表示します。" />
+
+`--device` を指定しない場合、leaktrail はすべてのアプリにアタッチし、デバイスごとに短いタグ付きの行を 1 つずつ表示します。[複数のデバイス](/ja/guides/several-devices/)を参照してください。
+
+### Metro が動いていない場合 {#metro-not-running}
+
+ポートで Metro が動いていない場合、ターミナルはその旨を表示して待ち続けます。Metro が起動すると接続します。
+
+<Terminal src="/casts/leaktrail-no-metro.cast" rows={16} poster="npt:0:7" title="leaktrail ui --port 8099" caption="ポート 8099 に何もない状態での実際の実行: 待機中のマーク、その後に Metro の行。" />
+
+### ターミナルではない場合 {#not-a-terminal}
+
+出力先がターミナルではない場合（パイプや CI のログ）、leaktrail は同じイベントを、キーやアニメーションなしのシンプルな行として出力します。色をオフにするには `NO_COLOR` を設定します。`TERM=dumb` でもシンプルな行になります。
+
+## `leaktrail watch` {#leaktrail-watch}
+
+`leaktrail watch` は、動いている開発中のアプリ向けのシンプルな行出力ツールです。アプリを一時停止させることはありません。GC を強制せず、スナップショットも取りません。
+
+```sh
+leaktrail watch
+leaktrail watch --port 8082 --cost
+```
+
+次のときに行を出力します。
+
+- アタッチしたとき（ランタイムを送り込んだのか、すでにあったのかも示します）
+- コンポーネントが**疑わしい箇所**になったとき: アプリ自身の GC の後も生きているか、アンマウント後も `setState` を受け取っている場合です。再び出力するのは、数が倍になったときだけです（「still growing」）。
+- `setInterval` が複数のコピーで**動き続けている**とき: 訪問のたびに作り直され、一度もクリアされていない場合です。
+- React DevTools 自身が閉じたコンポーネントを生かしているとき（「not counted」: 開発ビルドの問題で、あなたのコードの問題ではありません）
+- アプリがリロードしたとき（アタッチし直します）、または接続が切れたとき（再接続します）
+
+出力される行の例:
+
+```
+[13:52:07] suspect: StatusBar — 2 of 3 unmounted instances still alive after the app's own GC
+           where HomeScreen screen ▸ App > HomeScreen > StatusBar
+```
+
+オプション:
+
+| オプション | 意味 |
+|---|---|
+| `--port 8081` | Metro のポート。 |
+| `--cost` | 1 分ごとに、アプリ内での leaktrail 自身のコスト（アンマウント中の時間、バックグラウンドの時間、メモリ、強制した GC）を出力します。 |
+| `--device`、`--serial`、`--udid` | 複数のアプリが Metro を共有しているときに 1 つを選びます。複数のアプリが見つかり、どれも選ばれていない場合、`watch` は一覧を表示して終了コード 2 で終了します。 |
+
+`watch` が疑わしい箇所を見つけるのは、アプリ自身の GC を通じてだけです。アイドル状態のアプリは、しばらく GC を実行しないことがあります。疑わしい箇所を確認するには、テスト用のインスタンスで `leaktrail check`、`leaktrail run --flow`、またはダッシュボードの Confirm を使ってください。

@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.ltnativeleaks'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.ltnativeleaks"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  externalNativeBuild {
+    cmake { path "src/main/cpp/CMakeLists.txt" }
+  }
+  lintOptions {
+    abortOnError false
+  }
+}

@@ -1,0 +1,8 @@
+{
+  // Type check of the CLI's tests (docs/33 §5.7), with the CLI's own settings. The tests run
+  // from source (Node's type stripping), so nothing is emitted.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "rootDir": ".." },
+  "include": ["*.ts", "helpers/*.ts"],
+  "exclude": []
+}

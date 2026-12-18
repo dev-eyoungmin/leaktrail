@@ -1,0 +1,9 @@
+---
+// The default footer, plus an empty marker at the very end of the page.
+// The <head> asks the browser not to paint a new page until this marker is read
+// (see `rel="expect"` in astro.config.mjs), so a page never shows with only its header.
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default><slot /></Default>
+<div id="lt-page-end" hidden></div>

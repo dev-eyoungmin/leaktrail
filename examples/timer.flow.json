@@ -1,0 +1,9 @@
+{
+  "name": "timer screen",
+  "visits": 3,
+  "setup": [{ "eval": "__spike_nav('home')", "wait": 300 }],
+  "visit": [
+    { "eval": "__spike_nav('timer')", "wait": 400 },
+    { "eval": "__spike_nav('home')", "wait": 300 }
+  ]
+}

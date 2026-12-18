@@ -1,0 +1,118 @@
+---
+title: 终端
+description: 与仪表盘一起运行的终端 UI、它的按键，以及简单的 `leaktrail watch` 命令。
+sidebar:
+  order: 2
+---
+
+import Terminal from '../../../../components/Terminal.astro';
+
+leaktrail 有两种终端视图：
+
+| 命令 | 你会得到什么 | 会暂停应用吗？ |
+|---|---|---|
+| `leaktrail` 或 `leaktrail ui` | **终端 UI**，与浏览器仪表盘并行。它有 Check now、Confirm 等功能的按键。 | 只在你执行检查或确认时，以及自动检查时 |
+| `leaktrail watch` | 简单的文本行：应用自身的 GC 发现疑似泄漏时打印出来。没有按键。 | 从不 |
+
+## 终端 UI {#the-terminal-ui}
+
+运行 `leaktrail`（或 `leaktrail ui`）。终端会显示 leaktrail 标志、三行状态和一个事件列表。仪表盘同时运行，显示相同的事件。
+
+<Terminal src="/casts/leaktrail-ui-ios.cast" title="leaktrail ui --port 8092" caption="一次真实会话，以文本形式回放：等待应用、连接、页面关闭、疑似泄漏、自动检查，然后 c（check now）和 s（confirm）找到两个带 file:line 的泄漏。在 iPhone 18 Pro 模拟器上录制；Android 模拟器显示的是同样的页面。" />
+
+### 状态行 {#status-rows}
+
+| 行 | 含义 |
+|---|---|
+| **Dashboard** | 仪表盘地址。显示 “opened in your browser”（已在浏览器中打开）或 “press o to open”（按 o 打开）。 |
+| **App** | 已连接的应用：应用 id、设备、OS、React Native 版本。绿色圆点表示已连接。 |
+| **Confirm** | Confirm 是否就绪，以及它将让应用暂停多久。“(14 MB heap)” 表示这个数字是根据堆估算的；“(measured at the last Confirm)” 表示它是实测值。参见[暂停时间估算](/zh-cn/guides/dashboard/#the-pause-estimate-on-confirm)。 |
+| **Memory** | 按种类划分的整个应用的内存，每 10 s 从应用外部读取一次（可用时）。 |
+
+### 事件 {#events}
+
+每一行都有时间、种类和一段简短的文字。疑似泄漏和泄漏显示为红色。
+
+| 种类 | 含义 |
+|---|---|
+| `connected` | leaktrail 已连接到应用。 |
+| `reloaded` | 应用已重新加载；leaktrail 观察新的 JS 运行时。 |
+| `closed` | 一个页面关闭了，附带组件数量。 |
+| `checked` | 运行了一次 GC（Check now 或自动检查）：释放了多少、仍被持有多少、JS 线程被阻塞了多久。`· auto` 表示自动检查。 |
+| `suspect` | 一个已关闭的组件在 GC 之后仍被持有，或者仍在调用 `setState`。还不是证据。 |
+| `confirm` | 正在拍摄堆快照，附带预计的暂停时间。 |
+| `confirmed` | Confirm 没有发现泄漏。 |
+| `leak` | 一个已确认的泄漏：id、组件、类型、大小、根源位置所在文件。下一行链接到它在仪表盘上的页面。 |
+| `working` | 一个已关闭的页面仍在更新（关闭后调用 `setState`）。 |
+| `memory` | 每次访问某个页面后，应用的内存都上升了。 |
+| `growth` | 增长检查的步骤和结果。以 `native` 开头的行显示谁持有原生内存。 |
+| `copied` | 一份给编码智能体的摘要已复制到剪贴板。 |
+| `not now` | 某个操作无法运行（例如，已经有一个检查在运行）。 |
+
+### 按键 {#keys}
+
+已连接应用时：
+
+| 按键 | 操作 |
+|---|---|
+| `o` | 在浏览器中打开仪表盘。 |
+| `c` | Check now：运行一次 GC，判定所有已关闭的组件（几十 ms）。 |
+| `s` | Confirm：拍摄堆快照（暂停 1–5 s）。 |
+| `a` | 把一份给编码智能体的摘要复制到剪贴板（`pbcopy`、`clip`、`wl-copy` 或 `xclip`）。 |
+| `g` | 增长检查。第一次按下时拍摄第一个快照。打开并关闭页面 3 次以上，然后再按一次 `g`。如果 leaktrail 无法统计访问次数，它会让你按 `1`–`9`。 |
+| `1`–`9` | 有多个应用时：选择 `c`、`s`、`a` 和 `g` 作用的应用。 |
+| `q` 或 `Ctrl+C` | 退出。最后的事件会保留在终端的回滚记录中。 |
+
+没有连接应用时，只有 `o`（打开仪表盘）和 `q`（退出）可用。
+
+### 一个 Metro 上有多个应用 {#several-apps-on-one-metro}
+
+如果你传入了 `--device`，而它匹配到多个应用或一个都没有匹配到，终端会说明情况并列出这些应用，你按一个编号来选择。它还会打印下次可以使用的参数。
+
+<Terminal src="/casts/leaktrail-choose.cast" rows={16} poster="npt:0:6" title="leaktrail ui --port 8092 --device iphone" caption="一次真实运行：Metro 上没有应用匹配 &quot;iphone&quot;，因此终端列出这些应用以及下次可用的参数。" />
+
+不使用 `--device` 时，leaktrail 会连接到每个应用，并为每台设备显示一行，每行都有一个简短的标签。参见[多台设备](/zh-cn/guides/several-devices/)。
+
+### Metro 没有运行 {#metro-not-running}
+
+如果 Metro 没有在该端口上运行，终端会如实显示并继续等待。Metro 启动后它就会连接。
+
+<Terminal src="/casts/leaktrail-no-metro.cast" rows={16} poster="npt:0:7" title="leaktrail ui --port 8099" caption="一次端口 8099 上什么都没有的真实运行：先是等待标志，然后是 Metro 行。" />
+
+### 输出不是终端时 {#not-a-terminal}
+
+当输出不是终端时（管道、CI 日志），leaktrail 以简单的文本行打印相同的事件，没有按键和动画。设置 `NO_COLOR` 可以关闭颜色。`TERM=dumb` 也会输出简单的文本行。
+
+## `leaktrail watch` {#leaktrail-watch}
+
+`leaktrail watch` 是一个为正在运行的开发应用打印文本行的简单工具。它从不暂停应用：它不强制 GC，也不拍摄快照。
+
+```sh
+leaktrail watch
+leaktrail watch --port 8082 --cost
+```
+
+它会在以下情况打印一行：
+
+- 它连接时（并说明它是把运行时发送进去，还是发现运行时已经在那里）；
+- 某个组件是**疑似泄漏**：在应用自身的 GC 之后仍然存活，或者在卸载后仍在接收 `setState`。只有当数量翻倍时它才会再次打印（“still growing”）；
+- 某个 `setInterval` 以多个副本**仍在运行**，每次访问都重新创建且从未清除；
+- React DevTools 本身让已关闭的组件保持存活（“not counted”：这是开发构建的问题，不是你的代码的问题）；
+- 应用重新加载（它会重新连接）或连接断开（它会重连）。
+
+这些行的示例：
+
+```
+[13:52:07] suspect: StatusBar — 2 of 3 unmounted instances still alive after the app's own GC
+           where HomeScreen screen ▸ App > HomeScreen > StatusBar
+```
+
+选项：
+
+| 选项 | 含义 |
+|---|---|
+| `--port 8081` | Metro 端口。 |
+| `--cost` | 每分钟打印一次 leaktrail 自身在应用中的开销（卸载期间的时间、后台时间、内存、强制 GC）。 |
+| `--device`、`--serial`、`--udid` | 多个应用共用 Metro 时选择其中一个。如果发现多个应用而又没有选择，`watch` 会打印列表并以代码 2 退出。 |
+
+`watch` 只通过应用自身的 GC 发现疑似泄漏。空闲的应用可能有一段时间不运行 GC。要确认疑似泄漏，请在测试实例上使用 `leaktrail check`、`leaktrail run --flow` 或仪表盘中的 Confirm。

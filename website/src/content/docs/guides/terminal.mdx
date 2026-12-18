@@ -1,0 +1,118 @@
+---
+title: Terminal
+description: The terminal UI that runs with the dashboard, its keys, and the plain `leaktrail watch` command.
+sidebar:
+  order: 2
+---
+
+import Terminal from '../../../components/Terminal.astro';
+
+leaktrail has two terminal views:
+
+| Command | What you get | Pauses the app? |
+|---|---|---|
+| `leaktrail` or `leaktrail ui` | The **terminal UI**, next to the browser dashboard. It has keys for Check now, Confirm and more. | Only when you check or confirm, and for auto check |
+| `leaktrail watch` | Plain lines: suspects as the app's own GCs find them. No keys. | Never |
+
+## The terminal UI
+
+Run `leaktrail` (or `leaktrail ui`). The terminal shows the leaktrail mark, three status rows and a list of events. The dashboard runs at the same time and shows the same events.
+
+<Terminal src="/casts/leaktrail-ui-ios.cast" title="leaktrail ui --port 8092" caption="A real session, replayed as text: waiting for the app, attach, closed screens, suspects, auto checks, then c (check now) and s (confirm) find two leaks with file:line. Recorded on an iPhone 18 Pro simulator; the Android emulator shows the same screen." />
+
+### Status rows
+
+| Row | Meaning |
+|---|---|
+| **Dashboard** | The dashboard address. "opened in your browser", or "press o to open". |
+| **App** | The attached app: app id, device, OS, React Native version. A green dot means connected. |
+| **Confirm** | Whether Confirm is ready, and how long it will pause the app. "(14 MB heap)" means the number is an estimate from the heap; "(measured at the last Confirm)" means it was measured. See [The pause estimate](/guides/dashboard/#the-pause-estimate-on-confirm). |
+| **Memory** | The whole app's memory by kind, read from outside the app every 10 s (when available). |
+
+### Events
+
+Each line has a time, a kind and a short text. Suspects and leaks are red.
+
+| Kind | Meaning |
+|---|---|
+| `connected` | leaktrail attached to the app. |
+| `reloaded` | The app reloaded; leaktrail watches the new JS runtime. |
+| `closed` | A screen closed, with how many components. |
+| `checked` | A GC ran (Check now or auto check): how many were freed, how many are still held, how long the JS thread was blocked. `· auto` marks an auto check. |
+| `suspect` | A closed component is still held after a GC, or keeps calling `setState`. Not proof yet. |
+| `confirm` | A heap snapshot is being taken, with the expected pause. |
+| `confirmed` | Confirm found no leaks. |
+| `leak` | A confirmed leak: id, component, type, size, culprit file. The next line links to its page on the dashboard. |
+| `working` | A closed screen keeps updating (`setState` after close). |
+| `memory` | The app's memory went up after every visit of a screen. |
+| `growth` | Growth check steps and results. Lines starting with `native` show who keeps native memory. |
+| `copied` | A summary for your coding agent was copied to the clipboard. |
+| `not now` | An action could not run (for example, a check is already running). |
+
+### Keys
+
+When an app is connected:
+
+| Key | Action |
+|---|---|
+| `o` | Open the dashboard in the browser. |
+| `c` | Check now: one GC, judge every closed component (tens of ms). |
+| `s` | Confirm: take a heap snapshot (1–5 s pause). |
+| `a` | Copy a summary for your coding agent to the clipboard (`pbcopy`, `clip`, `wl-copy` or `xclip`). |
+| `g` | Growth check. The first press takes the first snapshot. Open and close the screen 3+ times, then press `g` again. If leaktrail could not count the visits, it asks you to press `1`–`9`. |
+| `1`–`9` | With several apps: pick the app that `c`, `s`, `a` and `g` act on. |
+| `q` or `Ctrl+C` | Quit. The last events stay in your terminal's scrollback. |
+
+When no app is connected, only `o` (open dashboard) and `q` (quit) work.
+
+### Several apps on one Metro
+
+If you pass `--device` and it matches more than one app, or none, the terminal says which, lists the apps, and you press a number to choose. It also prints the flag to use next time.
+
+<Terminal src="/casts/leaktrail-choose.cast" rows={16} poster="npt:0:6" title="leaktrail ui --port 8092 --device iphone" caption="A real run: no app on Metro matches &quot;iphone&quot;, so the terminal lists the apps and the flag for next time." />
+
+Without `--device`, leaktrail attaches to every app and shows one row per device, each with a short tag. See [Several devices](/guides/several-devices/).
+
+### Metro not running
+
+If Metro is not running on the port, the terminal says so and keeps waiting. It connects when Metro starts.
+
+<Terminal src="/casts/leaktrail-no-metro.cast" rows={16} poster="npt:0:7" title="leaktrail ui --port 8099" caption="A real run with nothing on port 8099: the waiting mark, then the Metro row." />
+
+### Not a terminal
+
+When the output is not a terminal (a pipe, a CI log), leaktrail prints the same events as plain lines, without keys or animation. Set `NO_COLOR` to turn off colors. `TERM=dumb` also gives plain lines.
+
+## `leaktrail watch`
+
+`leaktrail watch` is a simple line printer for your running development app. It never pauses the app: it does not force a GC and does not take a snapshot.
+
+```sh
+leaktrail watch
+leaktrail watch --port 8082 --cost
+```
+
+It prints a line when:
+
+- it attaches (and says whether it sent the runtime in or found it already there);
+- a component is a **suspect**: still alive after the app's own GC, or still receiving `setState` after unmount. It prints again only when the count doubles ("still growing");
+- a `setInterval` is **still running** in several copies, created again on each visit and never cleared;
+- React DevTools itself keeps closed components alive ("not counted": a development-build issue, not your code);
+- the app reloads (it re-attaches) or the connection drops (it reconnects).
+
+Example of the lines:
+
+```
+[13:52:07] suspect: StatusBar — 2 of 3 unmounted instances still alive after the app's own GC
+           where HomeScreen screen ▸ App > HomeScreen > StatusBar
+```
+
+Options:
+
+| Option | Meaning |
+|---|---|
+| `--port 8081` | Metro port. |
+| `--cost` | Once a minute, print leaktrail's own cost in the app (time during unmounts, background time, memory, forced GCs). |
+| `--device`, `--serial`, `--udid` | Pick one app when several share Metro. If several apps are found and none is picked, `watch` prints the list and exits with code 2. |
+
+`watch` finds suspects only through the app's own GCs. An idle app may not run a GC for a while. To confirm a suspect, use `leaktrail check`, `leaktrail run --flow`, or Confirm in the dashboard, on a test instance.

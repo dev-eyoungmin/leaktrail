@@ -1,0 +1,66 @@
+{
+  "name": "leaktrail",
+  "version": "0.1.0",
+  "description": "Memory leak detection for React Native development builds (Hermes, Metro): finds closed screens still in memory and shows what holds them, down to file:line.",
+  "keywords": [
+    "react-native",
+    "memory-leak",
+    "leak-detection",
+    "hermes",
+    "metro",
+    "heap-snapshot",
+    "expo",
+    "e2e",
+    "maestro",
+    "detox",
+    "mcp",
+    "devtools"
+  ],
+  "homepage": "https://dev-eyoungmin.github.io/leaktrail/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dev-eyoungmin/leaktrail.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/dev-eyoungmin/leaktrail/issues"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "leaktrail": "dist/bin/leaktrail.js"
+  },
+  "exports": {
+    "./e2e-client": {
+      "types": "./dist/e2e-client.d.ts",
+      "import": "./dist/e2e-client.js",
+      "require": "./e2e-client.cjs"
+    },
+    "./e2e/*": "./e2e/*"
+  },
+  "files": [
+    "dist",
+    "ui/index.html",
+    "e2e",
+    "e2e-client.cjs",
+    "assets",
+    "expo-module.config.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p src/ui/tsconfig.json && tsc -p tsconfig.dts.json",
+    "prepack": "npm run build && node scripts/pack-assets.ts",
+    "postpack": "node -e \"require('node:fs').rmSync('assets', { recursive: true, force: true })\""
+  },
+  "dependencies": {
+    "@jridgewell/trace-mapping": "^0.3.31",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

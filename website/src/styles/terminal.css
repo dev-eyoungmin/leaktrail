@@ -1,0 +1,13 @@
+/* The terminal frame and the asciinema theme, shared by Terminal.astro and Story.astro. */
+  .lt-term { margin: 1.5rem 0; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2f; background: #141416; }
+  .lt-term-bar { display: flex; align-items: center; height: 2rem; padding: 0 0.9rem; font-size: 0.78rem; color: #8b8b93; border-bottom: 1px solid #2a2a2f; font-family: var(--sl-font); }
+  .lt-term figcaption { padding: 0.55rem 0.9rem; font-size: 0.82rem; color: #8b8b93; border-top: 1px solid #2a2a2f; font-family: var(--sl-font); }
+  .lt-term .ap-wrapper, .lt-term .ap-player { background: #141416; }
+  .lt-term .ap-terminal { border: 0; }
+  .asciinema-player-theme-leaktrail {
+    --term-color-foreground: #e7e7ea; --term-color-background: #141416;
+    --term-color-0: #141416; --term-color-1: #e0484d; --term-color-2: #3fae6a; --term-color-3: #d2a03c;
+    --term-color-4: #5c9bf0; --term-color-5: #b07fe0; --term-color-6: #4fb3c4; --term-color-7: #c9c9cf;
+    --term-color-8: #7c7c85; --term-color-9: #ff6b6f; --term-color-10: #4cc27a; --term-color-11: #e8b84a;
+    --term-color-12: #7fb2f5; --term-color-13: #c69bee; --term-color-14: #6cc9d8; --term-color-15: #ffffff;
+  }

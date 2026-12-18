@@ -1,0 +1,123 @@
+---
+title: Quick start
+description: Start Metro, run leaktrail, open and close screens, and read your first leak.
+sidebar:
+  order: 3
+---
+
+import Terminal from '../../../components/Terminal.astro';
+
+This page takes you from a running app to your first confirmed leak. You need leaktrail [installed](/getting-started/install/) in your app's project. In the commands below, type `npx leaktrail` for `leaktrail`.
+
+## 1. Start your app on Metro
+
+Start your app as usual, in a development build on a simulator or an emulator:
+
+```sh
+npx expo start
+# or
+npx react-native start
+```
+
+## 2. Run leaktrail
+
+In another terminal, in your project folder:
+
+```sh
+npx leaktrail
+```
+
+`leaktrail` with no command is the same as `leaktrail ui`. It:
+
+- attaches to the app through Metro's debugger (default port 8081);
+- opens the live dashboard in your browser (default `http://127.0.0.1:4410`);
+- shows the [terminal UI](/guides/terminal/) in the same terminal.
+
+Nothing is installed in the app. leaktrail sends its small runtime into the running JavaScript over the debugger connection.
+
+This is what the next steps look like in the terminal: a real session with the repository's test app.
+
+<Terminal src="/casts/leaktrail-ui-ios.cast" title="leaktrail ui --port 8092" caption="Recorded as text from a real run: the test app on an iPhone 18 Pro simulator. Two screens leak, one is clean. The Android emulator shows the same screen." />
+
+:::tip
+Metro on another port? Use `leaktrail --port 8082`. Several apps on one Metro? See [Several devices](/guides/several-devices/).
+:::
+
+## 3. Open and close screens
+
+Use the app. Open a screen, then go back. Do this a few times.
+
+The chart on the dashboard shows closed components, and how many the app's own GCs free. A closed component that is still held after a GC is listed under **Leak suspects**.
+
+A suspect is a signal, not proof. Watching never forces a GC.
+
+## 4. Check now
+
+Press **Check now** (or `c` in the terminal).
+
+- It runs one GC in the app and judges every closed component at once.
+- The app's JS thread pauses for tens of ms. The screen keeps drawing.
+
+Use it when you do not want to wait for the app's own GCs. The dashboard can also do this for you when the app is idle: see [Auto check](/guides/dashboard/#auto-check).
+
+## 5. Confirm now
+
+Press **Confirm now** (or `s` in the terminal).
+
+- It takes a Hermes heap snapshot. The app's JS thread pauses for **1–5 s**, depending on the heap size.
+- Before it runs, the button and the cost line show how long this app will pause. See [The pause estimate](/guides/dashboard/#the-pause-estimate-on-confirm).
+- It then finds the shortest path from the GC roots to each suspect, and leaves out references that only tools hold.
+
+:::caution
+Confirm pauses the app for seconds. Use a test instance, not a session someone is working in.
+:::
+
+<details>
+<summary>Why does Confirm pause the app?</summary>
+
+A heap snapshot is a copy of every object in the JS heap and every reference between them. Hermes writes it while the JS thread is stopped, so the objects do not change during the copy. The pause grows with the heap: about 1–2 s for a ~21 MB heap, about 4.5 s for a ~72 MB heap (measured on simulators and emulators). Watching and Check now never take a snapshot. See [Cost](/concepts/cost/).
+
+</details>
+
+## 6. Read the first leak
+
+Each leak opens with its retainer path. The same report in text form (from `leaktrail check` or `leaktrail run`) looks like this:
+
+```
+LEAKS (1)
+  L1  TimerScreen            timer                3.0 KB  (1.0 KB/visit)  3/3 visits — grows every visit
+      where    App > TimerScreen
+      culprit  src/TimerScreen.tsx:12 — setInterval callback is still scheduled (never cleared)
+      path     fn src/TimerScreen.tsx:12 → TimerScreen
+      id       timer:TimerScreen@src/TimerScreen.tsx:12
+```
+
+How to read it:
+
+| Part | Meaning |
+|---|---|
+| `L1` | The leak's id in this report. |
+| `TimerScreen` | The component that should have been freed. |
+| `timer` | The [leak type](/reference/leak-types/). |
+| `3.0 KB` | Retained bytes: memory freed if this reference went away. |
+| `(1.0 KB/visit)` | Retained bytes divided by the number of visits. |
+| `3/3 visits — grows every visit` | 3 instances held after 3 visits: one more each time. |
+| `where` | The component's place in the React tree. |
+| `culprit` | The last code of your app on the path, with `file:line` from the source map, and what it did. |
+| `path` | The retainer path from the GC root to the component, shortened. |
+| `id` | The leak's **signature**. It stays the same across runs and machines. Use it for [baselines](/e2e/overview/#baselines) and [ignore rules](/guides/accepting-leaks/). |
+
+In this example the fix is to clear the interval in the effect cleanup: `return () => clearInterval(id)`.
+
+## Prefer the terminal only?
+
+```sh
+leaktrail watch      # prints suspects as the app's own GCs find them; never pauses the app
+leaktrail check      # takes a snapshot now and prints the report (exit 1 on leaks)
+```
+
+## Next
+
+- [The dashboard](/guides/dashboard/)
+- [Leak types and fixes](/reference/leak-types/)
+- [E2E tests and CI](/e2e/overview/)

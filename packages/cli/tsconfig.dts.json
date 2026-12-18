@@ -1,0 +1,9 @@
+{
+  // Declarations for the package's public entry (leaktrail/e2e-client); the rest of dist/ is
+  // not a public API and ships without them.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "declaration": true, "emitDeclarationOnly": true },
+  "include": [],
+  "exclude": [],
+  "files": ["src/e2e-client.ts"]
+}

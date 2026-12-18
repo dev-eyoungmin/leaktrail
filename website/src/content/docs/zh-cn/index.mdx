@@ -1,0 +1,21 @@
+---
+title: leaktrail
+description: 面向 React Native 开发构建的内存泄漏检测工具。
+template: splash
+hero:
+  title: 找出你的 React Native 应用始终不肯释放的页面
+  tagline: 照常使用你的应用。leaktrail 用堆快照确认每一处泄漏，并指出持有它的那一行代码。
+  actions:
+    - text: 阅读文档
+      link: /zh-cn/getting-started/quick-start/
+      variant: primary
+    - text: 工作原理
+      link: /zh-cn/concepts/how-it-works/
+      variant: secondary
+---
+
+import Story from '../../../components/Story.astro';
+
+<Story src="/casts/leaktrail-ui-ios.cast" title="leaktrail ui --port 8092" caption="一次真实会话，以文本形式回放：仓库中的测试应用运行在 iPhone 18 Pro 模拟器（iOS 27）上。两个页面有泄漏，一个是干净的。Android 模拟器显示的是同样的页面。" />
+
+<p class="lt-status">0.1.0，早期版本。支持 iOS 模拟器和 Android 模拟器上的 Hermes 开发构建；尚未在真机上实测。参见<a href="/zh-cn/concepts/limitations/">限制</a>。</p>

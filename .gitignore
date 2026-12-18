@@ -1,0 +1,23 @@
+node_modules/
+# build output (packages/runtime/dist and packages/native-ios/dist stay in the
+# repository: a checkout runs the CLI from them, and the dylib needs Xcode to build)
+packages/cli/assets/
+packages/cli/dist/
+website/dist/
+website/.astro/
+# heap snapshots and reports from local runs
+*.heapsnapshot
+leaktrail-report*.json
+.DS_Store
+# local only, not part of the public repository
+mock/
+promo/
+targets/
+docs/*.md
+.leaktrail/
+e2e-check.json
+# development harness and run records (spike0/app, the sample app, stays)
+spike0/*
+!spike0/app/
+bench/results/
+examples/e2e/e2e-com/.e2e/

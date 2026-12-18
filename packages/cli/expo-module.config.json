@@ -1,0 +1,13 @@
+{
+  "platforms": ["devtools"],
+  "devtools": {
+    "cliExtensions": {
+      "description": "leaktrail: memory leaks in this app",
+      "entryPoint": "./dist/expo/devtools.js",
+      "commands": [
+        { "name": "dashboard", "title": "Open the leaktrail dashboard", "environments": ["cli", "mcp"] },
+        { "name": "suspects", "title": "leaktrail: leak suspects so far (does not pause the app)", "environments": ["cli", "mcp"] }
+      ]
+    }
+  }
+}

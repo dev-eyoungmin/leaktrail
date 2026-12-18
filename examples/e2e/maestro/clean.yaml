@@ -1,0 +1,15 @@
+# The clean screen 3 times after a reset: expected to pass (no leak).
+appId: dev.leaktrail.spike0
+---
+- launchApp
+- runScript: ../../../packages/cli/e2e/maestro-reset.js
+- repeat:
+    times: 3
+    commands:
+      - tapOn: "clean"
+      - tapOn: { text: "home", index: 0 }
+- runScript:
+    file: ../../../packages/cli/e2e/maestro-check.js
+    env:
+      NAME: clean screen
+      VISITS: 3

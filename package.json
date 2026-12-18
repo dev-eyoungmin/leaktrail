@@ -1,0 +1,19 @@
+{
+  "name": "leaktrail-repo",
+  "private": true,
+  "scripts": {
+    "build:cli": "npm --prefix packages/cli run build",
+    "test": "npm run build:cli && node --test --expose-gc --test-reporter=spec \"packages/*/test/*.test.ts\" \"packages/*/test/*.test.mjs\"",
+    "build:runtime": "node packages/runtime/scripts/build.mjs",
+    "typecheck": "node node_modules/typescript/bin/tsc -p packages/cli --noEmit && node node_modules/typescript/bin/tsc -p packages/cli/src/ui --noEmit && node node_modules/typescript/bin/tsc -p packages/cli/test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "react": "^19.3.1",
+    "react-test-renderer": "^19.3.1",
+    "terser": "^5.51.4",
+    "typescript": "^7.0.2",
+    "typescript-api": "npm:typescript@^6.0.3"
+  }
+}

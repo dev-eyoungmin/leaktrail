@@ -1,0 +1,198 @@
+---
+// The landing's recorded session, tied to scrolling: scroll down and the real recording moves
+// forward, scroll up and it goes back. Four steps light up at the moments they happen in the
+// recording. Beside them a "leak trail": the logo's drop runs down a dotted rail (the hero's dot
+// grid spacing) and lights the dots it passes; the recording's own events appear where they happen
+// (closed screen = ring, GC check = a dash across the rail, leak = a red dot that stays, like the
+// hero's three). Short decelerations only, no bounce. Reduced motion: the
+// recording is shown at its end, nothing is pinned.
+interface Props { src: string; title: string; caption?: string }
+const { src, title, caption } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// language from the URL (/ko/, /ja/, /zh-cn/); llms-full.txt renders this without a Starlight route
+const seg = Astro.url.pathname.replace(import.meta.env.BASE_URL, '/').split('/')[1];
+const lang = ({ ko: 'ko', ja: 'ja', 'zh-cn': 'zh-CN' } as Record<string, string>)[seg] || 'en';
+// Step times come from the recording itself, read at build time: the replay time (gaps capped at
+// idleTimeLimit, as the player does) of the first `connected`, `closed`, `checked` and `leak` lines.
+// Re-recording the cast moves the steps with it.
+import fs from 'node:fs';
+import path from 'node:path';
+const IDLE = 1.5;
+const lines = fs.readFileSync(path.join(process.cwd(), 'public', src), 'utf8').trim().split('\n').slice(1).map((l) => JSON.parse(l));
+const events: { t: number; kind: string }[] = [];
+{
+  let t = 0, prev = 0; const seen = new Set<string>();
+  for (const [at, type, data] of lines) {
+    t += Math.min(at - prev, IDLE); prev = at;
+    if (type !== 'o') continue;
+    const plain = String(data).replace(/\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07/g, '');
+    for (const m of plain.matchAll(/(\d\d:\d\d:\d\d)  (connected|closed|suspect|checked|confirm|leak)\s+([^\r\n]{0,40})/g)) {
+      const key = m[1] + m[2] + m[3].slice(0, 24);
+      if (!seen.has(key)) { seen.add(key); events.push({ t: Math.round(t * 100) / 100, kind: m[2] }); }
+    }
+  }
+  var END = Math.round(t * 100) / 100;
+}
+const first = (k: string) => events.find((e) => e.kind === k)?.t ?? 0;
+const T = [first('connected'), first('closed'), first('checked'), first('leak')];
+const TEXT: Record<string, [string, string][]> = {
+  en: [
+    ['Attach', 'Through Metro. Nothing is added to the app.'],
+    ['Watch closed screens', 'A closed screen that stays in memory becomes a suspect.'],
+    ['Check after a GC', 'The checked line: after a GC, how many were freed and how many are still held.'],
+    ['The line that holds it', 'A heap snapshot confirms the leak and shows the line: app/App.tsx:10'],
+  ],
+  ko: [
+    ['앱에 연결', 'Metro를 통해 연결합니다. 앱에는 아무것도 넣지 않습니다.'],
+    ['닫힌 화면 감시', '닫혔는데 메모리에 남은 화면이 의심 항목이 됩니다.'],
+    ['GC 후 다시 확인', 'checked 줄: GC를 돌린 뒤 해제된 수와 아직 남은 수입니다.'],
+    ['원인 코드 줄', '힙 스냅샷으로 누수를 확정하고 붙잡고 있는 줄을 보여 줍니다: app/App.tsx:10'],
+  ],
+  ja: [
+    ['アプリに接続', 'Metro 経由で接続します。アプリには何も追加しません。'],
+    ['閉じた画面を監視', '閉じたのにメモリに残った画面が疑わしい箇所になります。'],
+    ['GC 後に再確認', 'checked の行：GC の後に解放された数と、まだ残っている数です。'],
+    ['原因のコード行', 'ヒープスナップショットでリークを確定し、保持している行を示します：app/App.tsx:10'],
+  ],
+  'zh-CN': [
+    ['连接应用', '通过 Metro 连接，不向应用添加任何东西。'],
+    ['监视已关闭的页面', '已关闭却仍留在内存中的页面会成为疑似泄漏。'],
+    ['GC 后再次确认', 'checked 这一行：GC 之后释放了多少、还剩多少。'],
+    ['定位代码行', '用堆快照确认泄漏，并显示持有它的那一行：app/App.tsx:10'],
+  ],
+};
+const steps = TEXT[lang] || TEXT.en;
+---
+
+<section class="lt-story not-content" data-src={base + src} data-t={T.join(',')} data-end={END} data-events={JSON.stringify(events)}>
+  <div class="lt-story-pin">
+    <div class="lt-steps-wrap">
+      <div class="lt-trail" aria-hidden="true"></div>
+      <ol class="lt-steps">
+        {steps.map(([b, s], i) => <li class:list={{ now: i === 0 }}><small>[0{i + 1}]</small><b>{b}</b><span>{s}</span></li>)}
+      </ol>
+    </div>
+    <figure class="lt-term">
+      <div class="lt-term-bar"><span>{title}</span></div>
+      <div class="lt-story-player" role="img" aria-label={caption || title}></div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  </div>
+</section>
+
+<script>
+  import * as AsciinemaPlayer from 'asciinema-player';
+  import 'asciinema-player/dist/bundle/asciinema-player.css';
+  import '../styles/terminal.css';
+  const story = document.querySelector<HTMLElement>('.lt-story');
+  if (story) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const T = story.dataset.t!.split(',').map(Number), END = Number(story.dataset.end), FROM = T[0] + 0.3; // just after the app is connected
+    const host = story.querySelector<HTMLElement>('.lt-story-player')!;
+    const player = AsciinemaPlayer.create(story.dataset.src!, host, {
+      cols: 100, rows: 24, fit: 'width', theme: 'leaktrail', idleTimeLimit: 1.5, autoPlay: false, preload: true,
+      controls: false, poster: `npt:${still ? END : FROM}`,
+      terminalFontFamily: "'SF Mono', ui-monospace, Menlo, Consolas, monospace", terminalLineHeight: 1.3,
+    });
+    const items = [...story.querySelectorAll<HTMLElement>('.lt-steps li')];
+    const ol = story.querySelector<HTMLElement>('.lt-steps')!, rail = story.querySelector<HTMLElement>('.lt-trail')!;
+    const events: { t: number; kind: string }[] = JSON.parse(story.dataset.events!).filter((e: { kind: string }) => ['closed', 'checked', 'leak'].includes(e.kind));
+    const K = [...T, END];
+    let A: number[] = [], dots: HTMLElement[] = [], marks: HTMLElement[] = [], nodes: HTMLElement[] = [], drop: HTMLElement, vert = true;
+    // rail position of a replay time: each step's stretch of the rail covers that step's time
+    const pos = (t: number) => { if (t <= K[0]) return A[0]; for (let i = 0; i < 4; i++) if (t <= K[i + 1]) return A[i] + ((A[i + 1] - A[i]) * (t - K[i])) / (K[i + 1] - K[i]); return A[4]; };
+    const put = (el: HTMLElement, p: number) => { el.style[vert ? 'top' : 'left'] = p + 'px'; return el; };
+    const mk = (cls: string, p: number) => { const e = document.createElement('i'); e.className = cls; rail.append(put(e, p)); return e; };
+    const build = () => {
+      vert = getComputedStyle(ol).gridTemplateColumns.split(' ').length < 2;
+      rail.classList.toggle('h', !vert); rail.replaceChildren();
+      A = items.map((li) => (vert ? li.offsetTop + 9 : li.offsetLeft + 4));
+      A.push(vert ? items[3].offsetTop + items[3].offsetHeight - 4 : ol.offsetLeft + ol.clientWidth - 4);
+      dots = []; for (let p = A[0]; p <= A[4] + 0.5; p += 14) { const d = mk('d', p); d.dataset.p = String(p); dots.push(d); }
+      let nl = 0; // the leaks are confirmed at the same moment: one dot each, side by side
+      marks = events.map((e) => { const m = mk('e ' + e.kind, pos(e.t) + (e.kind === 'leak' ? 13 * ++nl : 0)); m.dataset.t = String(e.t); return m; });
+      nodes = A.slice(0, 4).map((p, i) => mk('n' + (i === 3 ? ' last' : ''), p));
+      drop = mk('drop', A[0]);
+      drop.innerHTML = '<svg viewBox="-0.7 -1.05 1.4 2"><path d="M0,-1 C0.3,-0.58 0.62,-0.2 0.62,0.3 A0.62,0.62 0 1 1 -0.62,0.3 C-0.62,-0.2 -0.3,-0.58 0,-1 Z"/></svg>';
+    };
+    let last = FROM;
+    const show = (time: number) => {
+      last = time;
+      let cur = 0; T.forEach((s, i) => { if (time >= s) cur = i; });
+      items.forEach((li, i) => { li.classList.toggle('now', i === cur); li.classList.toggle('done', i < cur); });
+      const head = pos(time);
+      for (const d of dots) { const p = Number(d.dataset.p); d.classList.toggle('on', p <= head); d.classList.toggle('r', p <= head && p >= A[3]); }
+      for (const m of marks) m.classList.toggle('show', Number(m.dataset.t) <= time);
+      nodes.forEach((n, i) => n.classList.toggle('on', time >= T[i]));
+      put(drop, head); drop.classList.toggle('r', time >= T[3]);
+    };
+    build();
+    addEventListener('resize', () => { build(); show(last); });
+    if (still) { story.classList.add('lt-still'); show(END); }
+    else {
+      let want = 0, busy = false, shown = -1;
+      const progress = () => { const r = story.getBoundingClientRect(); return Math.max(0, Math.min(1, (innerHeight * 0.15 - r.top) / (r.height - innerHeight * 0.85))); };
+      const apply = async () => {
+        if (busy) return; busy = true;
+        const p = progress(), time = FROM + p * (END - FROM);
+        if (Math.abs(time - shown) > 0.05) { try { await player.seek(time); } catch {} shown = time; }
+        show(time); busy = false;
+        if (Math.abs(want - p) > 0.001) { want = p; requestAnimationFrame(apply); }
+      };
+      addEventListener('scroll', () => { want = progress(); requestAnimationFrame(apply); }, { passive: true });
+      setTimeout(apply, 300);
+    }
+  }
+</script>
+
+<style is:global>
+  .lt-story { position: relative; height: 340vh; margin: 2rem 0 0; }
+  .lt-story-pin { position: sticky; top: max(calc(var(--sl-nav-height, 4rem) + 1rem), calc(50vh - 13rem)); display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem 2rem; align-items: start; }
+  .lt-story .lt-term { margin: 0; }
+  .lt-story .ap-overlay, .lt-story .ap-control-bar { display: none !important; }
+  .lt-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4rem; }
+  .lt-steps li { margin: 0; color: var(--sl-color-gray-4); transition: color 0.2s ease-out; }
+  .lt-steps li b { display: block; font-size: 1.05rem; font-weight: 650; }
+  .lt-steps li span { display: block; font-size: 0.875rem; margin-top: 0.2rem; line-height: 1.5; }
+  .lt-steps li small { font-family: var(--sl-font-mono); font-size: 0.75rem; }
+  .lt-steps li.now { color: var(--sl-color-white); }
+  .lt-steps li.now small { color: var(--sl-color-accent); }
+  .lt-steps li.done { color: var(--sl-color-gray-3); }
+  :root:lang(ko) .lt-steps li { word-break: keep-all; }
+  .lt-steps-wrap { position: relative; padding-left: 1.75rem; }
+  .lt-trail { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; }
+  .lt-trail > i { position: absolute; left: 50%; display: block; transform: translate(-50%, -50%); }
+  .lt-trail.h > i { left: auto; top: 50%; }
+  .lt-trail .d { width: 2.4px; height: 2.4px; border-radius: 50%; background: var(--sl-color-gray-4); opacity: 0.45; transition: background-color 0.25s ease-out, opacity 0.25s ease-out, transform 0.25s ease-out; }
+  .lt-trail .d.on { background: var(--sl-color-accent); opacity: 1; transform: translate(-50%, -50%) scale(1.35); }
+  .lt-trail .d.on.r { background: #e0484d; }
+  .lt-trail .n { width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--sl-color-gray-4); background: var(--sl-color-bg); z-index: 1; transition: background-color 0.25s ease-out, border-color 0.25s ease-out; }
+  .lt-trail .n.on { background: var(--sl-color-accent); border-color: var(--sl-color-accent); }
+  .lt-trail .n.last.on { background: #e0484d; border-color: #e0484d; }
+  .lt-trail .e { opacity: 0; z-index: 1; transition: opacity 0.2s ease-out, transform 0.22s cubic-bezier(0.2, 0, 0, 1); }
+  .lt-trail .e.show { opacity: 1; }
+  .lt-trail .e.closed { width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--sl-color-gray-3); background: var(--sl-color-bg); transform: translate(-50%, -50%) scale(0.2); }
+  .lt-trail .e.closed.show { transform: translate(-50%, -50%) scale(1); }
+  .lt-trail .e.checked { width: 14px; height: 2px; border-radius: 1px; background: var(--sl-color-accent); transform: translate(-50%, -50%) scaleX(0); }
+  .lt-trail .e.checked.show { transform: translate(-50%, -50%) scaleX(1); }
+  .lt-trail.h .e.checked { width: 2px; height: 14px; transform: translate(-50%, -50%) scaleY(0); }
+  .lt-trail.h .e.checked.show { transform: translate(-50%, -50%) scaleY(1); }
+  .lt-trail .e.leak { width: 8px; height: 8px; border-radius: 50%; background: #e0484d; z-index: 2; transform: translate(-50%, -50%) scale(0); }
+  .lt-trail .e.leak.show { transform: translate(-50%, -50%) scale(1); }
+  .lt-trail .drop { width: 11px; height: 15px; z-index: 3; transform: translate(-50%, -88%); transition: top 0.16s cubic-bezier(0.2, 0, 0, 1), left 0.16s cubic-bezier(0.2, 0, 0, 1); }
+  .lt-trail.h .drop { transform: translate(-12%, -50%) rotate(-90deg); }
+  .lt-trail .drop svg { display: block; width: 100%; height: 100%; fill: var(--sl-color-accent); transition: fill 0.25s ease-out; }
+  .lt-trail .drop.r svg { fill: #e0484d; }
+  @media (prefers-reduced-motion: reduce) { .lt-trail * { transition: none !important; } }
+  .lt-story.lt-still { height: auto; }
+  .lt-story.lt-still .lt-story-pin { position: static; }
+  @media (max-width: 50rem) {
+    .lt-story { height: 300vh; }
+    .lt-story-pin { grid-template-columns: 1fr; gap: 1rem; }
+    .lt-steps { grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .lt-steps-wrap { padding-left: 0; padding-top: 1.5rem; }
+    .lt-trail { right: 0; bottom: auto; width: auto; height: 14px; }
+    .lt-steps li span { display: none; }
+    .lt-story figcaption { display: none; }
+  }
+</style>

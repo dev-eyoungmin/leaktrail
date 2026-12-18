@@ -1,0 +1,9 @@
+{
+  "name": "clean screen",
+  "visits": 3,
+  "setup": [{ "eval": "__spike_nav('home')", "wait": 300 }],
+  "visit": [
+    { "eval": "__spike_nav('clean')", "wait": 400 },
+    { "eval": "__spike_nav('home')", "wait": 300 }
+  ]
+}
