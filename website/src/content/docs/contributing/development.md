@@ -89,7 +89,7 @@ The iOS simulator library for native views is in `packages/native-ios`. Build it
 - on macOS only: `packages/native-ios/build.sh`, then `npm pack --dry-run` in `packages/cli` and a check that the package has the CLI, the runtime, the dylib and the skill;
 - the docs site build (`website/`).
 
-The workflow has not run on GitHub yet. Its steps were run by hand on a clean copy of the repository (macOS, Node 22, 2026-12-17): 67 tests passed, no type errors, 42 files in the package, the site built. Linux and Node 24 were not tried. Device checks are not in CI: they need a simulator or emulator with the app and Metro running.
+It runs on every push and pull request. `.github/workflows/docs.yml` builds the site and publishes it to GitHub Pages when `website/` changes on `main`. Device checks are not in CI: they need a simulator or emulator with the app and Metro running.
 
 ## Translations
 

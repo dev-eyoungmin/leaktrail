@@ -89,7 +89,7 @@ npm run build:runtime  # after editing packages/runtime/src/index.ts
 - macOS에서만: `packages/native-ios/build.sh`, 그다음 `packages/cli`에서 `npm pack --dry-run`을 실행하고 패키지에 CLI, 런타임, dylib, 스킬이 들어 있는지 확인
 - 문서 사이트 빌드(`website/`)
 
-이 워크플로는 아직 GitHub에서 실행된 적이 없습니다. 단계들은 저장소의 깨끗한 사본에서 손으로 실행했습니다(macOS, Node 22, 2026-12-17). 테스트 67개 통과, 타입 오류 없음, 패키지 파일 42개, 사이트 빌드 성공이었습니다. Linux와 Node 24는 해 보지 않았습니다. 기기 검사는 CI에 없습니다. 앱과 Metro가 실행 중인 시뮬레이터나 에뮬레이터가 필요하기 때문입니다.
+이 워크플로는 모든 push와 pull request에서 실행됩니다. `.github/workflows/docs.yml`은 `main`에서 `website/`가 바뀌면 사이트를 빌드해 GitHub Pages에 올립니다. 기기 검사는 CI에 없습니다. 앱과 Metro가 실행 중인 시뮬레이터나 에뮬레이터가 필요하기 때문입니다.
 
 ## 번역 {#translations}
 

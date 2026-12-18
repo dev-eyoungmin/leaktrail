@@ -89,7 +89,7 @@ npm run build:runtime  # after editing packages/runtime/src/index.ts
 - macOS のみ: `packages/native-ios/build.sh`、続いて `packages/cli` での `npm pack --dry-run` と、パッケージに CLI、ランタイム、dylib、スキルが含まれているかのチェック
 - ドキュメントサイトのビルド（`website/`）
 
-このワークフローは、まだ GitHub 上で実行されたことがありません。各ステップは、リポジトリのクリーンなコピー上で手作業で実行しました（macOS、Node 22、2026-12-17）。67 個のテストが合格し、型エラーはなく、パッケージには 42 個のファイルが含まれ、サイトはビルドできました。Linux と Node 24 は試していません。デバイスでのチェックは CI に入っていません。アプリと Metro を動かしたシミュレーターかエミュレーターが必要だからです。
+このワークフローは、すべての push と pull request で実行されます。`.github/workflows/docs.yml` は、`main` で `website/` が変わるとサイトをビルドし、GitHub Pages に公開します。デバイスでのチェックは CI に入っていません。アプリと Metro を動かしたシミュレーターかエミュレーターが必要だからです。
 
 ## 翻訳 {#translations}
 

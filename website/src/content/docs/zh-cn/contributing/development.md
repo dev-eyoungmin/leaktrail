@@ -89,7 +89,7 @@ npm run build:runtime  # after editing packages/runtime/src/index.ts
 - 仅在 macOS 上：`packages/native-ios/build.sh`，然后在 `packages/cli` 中运行 `npm pack --dry-run`，并检查包中包含 CLI、运行时、dylib 和技能；
 - 文档站点的构建（`website/`）。
 
-该工作流尚未在 GitHub 上运行过。它的各个步骤是在仓库的一份干净副本上手动运行的（macOS，Node 22，2026-12-17）：67 个测试通过，没有类型错误，包中有 42 个文件，站点构建成功。没有尝试 Linux 和 Node 24。设备检查不在 CI 中：它们需要一个运行着应用和 Metro 的模拟器。
+该工作流在每次 push 和 pull request 时运行。`.github/workflows/docs.yml` 会在 `main` 上的 `website/` 变化时构建站点并发布到 GitHub Pages。设备检查不在 CI 中：它们需要一个运行着应用和 Metro 的模拟器。
 
 ## 翻译 {#translations}
 

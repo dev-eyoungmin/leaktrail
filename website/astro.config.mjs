@@ -23,6 +23,11 @@ export default defineConfig({
       description: 'Memory leak detection for React Native development builds.',
       logo: { light: './src/assets/leaktrail-logo-black.svg', dark: './src/assets/leaktrail-logo-white.svg', replacesTitle: true },
       favicon: '/favicon.svg',
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/dev-eyoungmin/leaktrail' },
+        { icon: 'npm', label: 'npm', href: 'https://www.npmjs.com/package/leaktrail' },
+      ],
+      editLink: { baseUrl: 'https://github.com/dev-eyoungmin/leaktrail/edit/main/website/' },
       // English is the source; translations live in src/content/docs/<locale>/ with the
       // same file names (scripts/check-i18n.mjs checks that every page has them).
       defaultLocale: 'root',
