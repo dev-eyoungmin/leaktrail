@@ -441,6 +441,15 @@ export async function serveUi({ port = 8081, ports = null, uiPort = 4410, open =
   const json = (res: http.ServerResponse, code: number, o: unknown) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
 
   const server = http.createServer(async (req, res) => {
+    // Only this machine's own names (a DNS-rebound name is refused), and from a
+    // browser only this page: another site's POST needs no preflight, so it would
+    // reach the API. Clients that are not browsers send no Origin.
+    const own = (h: string|undefined) => !!h && /^(127\.0\.0\.1|localhost|\[::1\]):\d+$/.test(h) && h.endsWith(`:${(server.address() as AddressInfo).port}`);
+    const origin = req.headers.origin;
+    if (!own(req.headers.host) || (origin !== undefined && !(origin.startsWith('http://') && own(origin.slice(7))))) {
+      res.writeHead(403);
+      return res.end();
+    }
     const u = new URL(req.url || '/', 'http://x');
     const dev = u.searchParams.get('dev') || null; // which app (several: docs/33); none = the current one
     if (req.method === 'GET' && u.pathname === '/') {
