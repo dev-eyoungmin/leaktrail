@@ -95,7 +95,8 @@ export async function runE2E({ port = 8081, device, command, ctlPort = 4420, jso
       send(e.code === 'NO_APP' ? 409 : 500, { error: e.message });
     }
   });
-  await new Promise((r, j) => { server.once('error', j); server.listen(ctlPort, '127.0.0.1', () => r(null)); });
+  // a taken port ends the run: the hub keeps re-attaching to Metro, so it must be closed or the process never exits
+  await new Promise((r, j) => { server.once('error', j); server.listen(ctlPort, '127.0.0.1', () => r(null)); }).catch(async (err) => { await hub.close(); throw err; });
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   log(`control endpoint ${url} (LEAKTRAIL_URL); running: ${command.join(' ')}`);
   await waitAttached(5000); // the app may not be running yet: the runner may launch it

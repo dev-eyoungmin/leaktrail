@@ -38,20 +38,33 @@ test('help lists every command', async () => {
 });
 
 test('e2e passes the runner\'s failing exit code through', async () => {
-  const r = await cli(['e2e', '--port', FREE_METRO, '--ctl-port', '4497', '--no-ui', '--no-final-check', '--', NODE, '-e', 'process.exit(3)']);
+  const r = await cli(['e2e', '--port', FREE_METRO, '--ctl-port', '0', '--no-ui', '--no-final-check', '--', NODE, '-e', 'process.exit(3)']);
   assert.equal(r.code, 3, r.err);
   assert.match(r.err, /E2E command failed \(exit 3\)/);
 });
 
 test('e2e gives the runner LEAKTRAIL_URL with a status endpoint', async () => {
   const script = `fetch(process.env.LEAKTRAIL_URL + '/status').then(r => r.json()).then(s => { console.log(JSON.stringify(s)); process.exit(s.attached === false ? 0 : 9); })`;
-  const r = await cli(['e2e', '--port', FREE_METRO, '--ctl-port', '4498', '--no-ui', '--no-final-check', '--', NODE, '-e', script]);
+  const r = await cli(['e2e', '--port', FREE_METRO, '--ctl-port', '0', '--no-ui', '--no-final-check', '--', NODE, '-e', script]);
   assert.equal(r.code, 0, r.err + r.out);
   assert.match(r.out, /"attached":false/);
 });
 
+test('e2e with its control port taken: says so and exits instead of hanging', async () => {
+  const taken = http.createServer();
+  await new Promise((r) => taken.listen(0, '127.0.0.1', () => r(null)));
+  try {
+    const busy = String((taken.address() as AddressInfo).port);
+    const r = await cli(['e2e', '--port', FREE_METRO, '--ctl-port', busy, '--no-ui', '--no-final-check', '--', NODE, '-e', 'process.exit(0)'], { timeoutMs: 10000 });
+    assert.notEqual(r.code, 0);
+    assert.match(r.err, /EADDRINUSE/);
+  } finally {
+    taken.close();
+  }
+});
+
 test('e2e without a running app after the runner: says no check ran, exits 0', async () => {
-  const r = await cli(['e2e', '--port', FREE_METRO, '--ctl-port', '4496', '--no-ui', '--', NODE, '-e', 'process.exit(0)']);
+  const r = await cli(['e2e', '--port', FREE_METRO, '--ctl-port', '0', '--no-ui', '--', NODE, '-e', 'process.exit(0)']);
   assert.equal(r.code, 0, r.err);
   assert.match(r.err, /no check ran/);
 });
