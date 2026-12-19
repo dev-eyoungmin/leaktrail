@@ -22,6 +22,7 @@ import { workOn } from './work.ts';
 import { loadConfig, addIgnore } from './config.ts';
 import { asError } from './errors.ts';
 import { PAGE_HTML, pkgUrl, readPageScript } from './paths.ts';
+import { fromThisMachine } from './local-only.ts';
 
 import { htmlReport } from './html-report.ts';
 import type { Cdp, CloseInfo } from './cdp.ts';
@@ -441,12 +442,8 @@ export async function serveUi({ port = 8081, ports = null, uiPort = 4410, open =
   const json = (res: http.ServerResponse, code: number, o: unknown) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
 
   const server = http.createServer(async (req, res) => {
-    // Only this machine's own names (a DNS-rebound name is refused), and from a
-    // browser only this page: another site's POST needs no preflight, so it would
-    // reach the API. Clients that are not browsers send no Origin.
-    const own = (h: string|undefined) => !!h && /^(127\.0\.0\.1|localhost|\[::1\]):\d+$/.test(h) && h.endsWith(`:${(server.address() as AddressInfo).port}`);
-    const origin = req.headers.origin;
-    if (!own(req.headers.host) || (origin !== undefined && !(origin.startsWith('http://') && own(origin.slice(7))))) {
+    // not from another site or a DNS-rebound name (local-only.ts)
+    if (!fromThisMachine(req, server)) {
       res.writeHead(403);
       return res.end();
     }

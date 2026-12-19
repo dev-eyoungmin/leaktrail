@@ -30,8 +30,13 @@ const run = (cmd: string, args: string[], timeout = 4000): string|null => {
 /** React Native pages on Metro's inspector. */
 export async function rnTargets({ port = 8081, host = '127.0.0.1' }: { port?: number; host?: string; } = {}): Promise<MetroTarget[]> {
   const list = (await (await fetch(`http://${host}:${port}/json/list`)).json() as any[]);
-  return list.filter((t) => t.webSocketDebuggerUrl && /react native|hermes/i.test(`${t.title} ${t.description} ${t.vm || ''}`));
+  return list
+    .filter((t) => t.webSocketDebuggerUrl && /react native|hermes/i.test(`${t.title} ${t.description} ${t.vm || ''}`))
+    .map((t) => (t.appId != null && !SAFE_APP_ID.test(String(t.appId)) ? { ...t, appId: undefined } : t));
 }
+// An app id goes into adb shell commands (pidof, run-as, dumpsys), and anything on the
+// network can register with Metro: only package / bundle id characters pass.
+const SAFE_APP_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 export const isAndroidTarget = (t: { deviceName?: string; appId?: string; }) => / - API \d+/.test(t.deviceName || '') || /^host\.exp\.exponent$/.test(t.appId || '');
 

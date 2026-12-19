@@ -26,6 +26,7 @@ import { serveUi } from './ui-server.ts';
 import { formatReport } from './format.ts';
 import { newSince } from './config.ts';
 import { asError } from './errors.ts';
+import { fromThisMachine } from './local-only.ts';
 import type { AddressInfo } from 'node:net';
 
 /** One check: the report and its leaks that fail the run (reports are passed through). */
@@ -71,6 +72,8 @@ export async function runE2E({ port = 8081, device, command, ctlPort = 4420, jso
   // control endpoint for in-test checks
   const server = http.createServer(async (req, res) => {
     const send = (code: number, o: object) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+    // checks pause the app: not for another site or a DNS-rebound name (local-only.ts)
+    if (!fromThisMachine(req, server)) return send(403, { error: 'only from this machine' });
     try {
       const u = new URL(req.url || '/', 'http://x');
       if (u.pathname === '/status') return send(200, { attached: hub.connected(), app: hub.target()?.title ?? null, dashboard: hub.url });

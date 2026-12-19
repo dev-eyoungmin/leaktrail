@@ -10,6 +10,8 @@ export type CloseInfo = { code: number, reason: string, pageRemoved: boolean };
 /** A connection from connect(). */
 export type Cdp = {
   target: MetroTarget,
+  /** The Metro this connection came through: the app's bundle and source map URLs are fetched from it. */
+  metro?: { host: string, port: number },
   send: (method: string, params?: object) => Promise<any>,
   evaluate: (expression: string) => Promise<any>,
   on: (l: (d: CdpEvent) => void) => () => void,
@@ -122,6 +124,7 @@ export async function connect({ port = 8081, host = '127.0.0.1', device }: Conne
   };
   return {
     target,
+    metro: { host, port },
     send,
     evaluate,
     on: (l: (d: CdpEvent) => void) => (listeners.add(l), () => listeners.delete(l)),
@@ -161,18 +164,31 @@ async function bundleInfoNow(cdp: Cdp): Promise<BundleInfo|null> {
   const main = withMap.find((s) => !/[?&]modulesOnly=true/.test(s.url)) || withMap[0];
   if (!main) return null;
   const toolScriptIds = scripts.filter((s) => /leaktrail-runtime/.test(s.url)).map((s) => Number(s.scriptId));
+  // the app names these URLs (a device on the network can name any host): fetch them from our Metro
+  const local = (u: string) => (cdp.metro ? onMetro(u, cdp.metro) : u.replace('localhost', '127.0.0.1'));
   const mapOf = (s: { url: string; sourceMapURL: string; }) => {
     let u = s.sourceMapURL;
     if (!/^https?:|^data:/.test(u)) u = new URL(u, s.url).href;
-    return u.replace('localhost', '127.0.0.1');
+    return local(u);
   };
   return {
     scriptId: Number(main.scriptId),
     toolScriptIds,
-    url: main.url,
+    url: local(main.url),
     mapUrl: mapOf(main),
-    scripts: withMap.map((s) => ({ scriptId: Number(s.scriptId), url: s.url, mapUrl: mapOf(s), main: s === main })),
+    scripts: withMap.map((s) => ({ scriptId: Number(s.scriptId), url: local(s.url), mapUrl: mapOf(s), main: s === main })),
   };
+}
+
+/** The same path and query on the given Metro (the app may name localhost, 10.0.2.2, a LAN
+ * address or any other host). Inline (data:) source maps stay as they are. */
+export function onMetro(u: string, metro: { host: string; port: number }): string {
+  if (!/^https?:/i.test(u)) return u;
+  const x = new URL(u);
+  x.protocol = 'http:';
+  x.hostname = metro.host;
+  x.port = String(metro.port);
+  return x.href;
 }
 
 /** Exact text the app is running (not what Metro would serve now). */

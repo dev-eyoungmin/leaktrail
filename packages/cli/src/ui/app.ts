@@ -41,6 +41,8 @@ const RED = '#d93a3f', PINK = '#f2a5a7', GREEN = '#1f8a4c', BLUE = '#1b6fe0';
 const $ = (id: string) => (document.getElementById(id) as El);
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
 const num = (n: unknown) => Number(n).toLocaleString('en-US');
+/** A measured time in ms from the app: a finite number, else 0. */
+const ms = (x: unknown) => { const n = Number(x); return Number.isFinite(n) ? n : 0; };
 const kb = (b: number) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : b >= 1024 ? (b / 1024).toFixed(1) + ' KB' : b + ' B');
 const secs = (ms: number) => (ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : Math.round(ms) + ' ms');
 const plural = (n: number, w: string) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
@@ -462,7 +464,7 @@ function renderLive() {
   ($('quick') as HTMLButtonElement).disabled = (busy as boolean);
   ($('tgGc') as HTMLInputElement).checked = S.showGc; ($('tgClose') as HTMLInputElement).checked = S.showClose; ($('tgAuto') as HTMLInputElement).checked = S.auto !== false;
   ($('tgAuto') as HTMLInputElement).disabled = !!S.e2eMode;
-  const qp = S.lastQuick && S.lastQuick.pause ? `${S.lastQuick.pause.maxBlockMs} ms` : 'tens of ms';
+  const qp = S.lastQuick && S.lastQuick.pause ? `${num(S.lastQuick.pause.maxBlockMs)} ms` : 'tens of ms';
   const pi = pauseInfo(), cp = pi.long;
   $('confirm').title = `Takes a heap snapshot of this app and finds who holds each suspect. The app's JS thread pauses ${pi.long}.`;
   $('costLine').textContent = `${S.e2eMode ? 'During an E2E run leaktrail never forces a GC; it pauses the app only for the checks' : S.auto !== false ? `Auto check: one GC when nobody is using the app (JS thread blocked ${qp}, the screen keeps drawing)` : 'Watching never forces GC'}. Confirm takes a heap snapshot (JS thread blocked ${cp}).`;
@@ -674,7 +676,7 @@ function checksCol() {
       const r = c.report, a = r && r.stats.appPause, nd = r && r.native && r.native.dump;
       h += `<tr><td>${esc(c.name || 'Confirm')}<span class="s">${clock(c.at)}${r ? ` · snapshot ${kb(r.stats.snapshotBytes || 0)}` : ''}</span></td>${c.state === 'running' ? `<td class="num" colspan="3" style="font-weight:400">running…<div class="pb" style="margin-left:auto"><i></i></div></td>` : c.state === 'error' ? `<td class="num" colspan="3" style="color:${RED};font-weight:400">${esc(c.error || 'failed')}</td>` : `<td class="num">${a ? secs(a.maxBlockMs) : '—'}<span class="s">JS paused</span></td><td class="num">${nd ? secs(nd.pauseMs) : '—'}<span class="s">native dump</span></td><td class="num">${(r as LeakReport).stats.totalMs ? secs((r as LeakReport).stats.totalMs) : '—'}<span class="s">in all</span></td>`}</tr>`;
     }
-    if (S.quicks.length) h += `<tr><td>Check now / auto check<span class="s">${plural(S.quicks.length, 'GC')} · last ${clock(S.quicks[S.quicks.length - 1].at)}</span></td><td class="num">${S.quickMax} ms<span class="s">max JS paused</span></td><td class="num">${S.quickBlocked} ms<span class="s">total</span></td><td></td></tr>`;
+    if (S.quicks.length) h += `<tr><td>Check now / auto check<span class="s">${plural(S.quicks.length, 'GC')} · last ${clock(S.quicks[S.quicks.length - 1].at)}</span></td><td class="num">${num(S.quickMax)} ms<span class="s">max JS paused</span></td><td class="num">${num(S.quickBlocked)} ms<span class="s">total</span></td><td></td></tr>`;
     h += `</table>`;
     if (S.report && S.report.stats.phasesMs) h += `<div class="note">${confirmTiming(S.report)}</div>`;
   }
@@ -1057,7 +1059,7 @@ function timelineEvents(): TlEvent[] {
     E.push({ k: 'gc', at: g.at, icon: 'gc', t: 'App GC', d: `${num(g.heldBefore)} → ${num(g.heldBefore - g.freed)}`, sub: nf.length ? `${nf.map((f) => f.name).join(', ')} not freed` : '', tag: 'GC', red: nf.length > 0 });
   }
   for (const f of flags) if (f.signal !== 'held after GC') E.push({ k: 'flag', at: f.at, icon: 'warn', t: f.name, sub: f.signal, tag: 'Suspect', red: true });
-  for (const q of S.quicks) E.push({ k: 'check', at: q.at, icon: 'gc', t: q.auto ? 'Auto check' : 'Check now', d: q.pause ? `JS paused ${q.pause.maxBlockMs} ms` : '', sub: `one GC · ${num(q.held ?? 0)} still held`, tag: 'GC by leaktrail' });
+  for (const q of S.quicks) E.push({ k: 'check', at: q.at, icon: 'gc', t: q.auto ? 'Auto check' : 'Check now', d: q.pause ? `JS paused ${num(q.pause.maxBlockMs)} ms` : '', sub: `one GC · ${num(q.held ?? 0)} still held`, tag: 'GC by leaktrail' });
   for (const c of S.checks) {
     const r = c.report;
     E.push({ k: 'check', at: c.at, icon: 'search', t: `Confirm${c.name ? ' · ' + c.name : ''}`, d: r && r.stats.totalMs ? secs(r.stats.totalMs) : c.state === 'running' ? 'running…' : '', sub: r ? `JS paused ${r.stats.appPause ? secs(r.stats.appPause.maxBlockMs) : '—'}${r.native && r.native.dump ? ` · native dump ${secs(r.native.dump.pauseMs)}` : ''} · snapshot ${kb(r.stats.snapshotBytes || 0)}` : c.state === 'error' ? c.error : '', tag: 'Check', red: c.state === 'error' });
@@ -1153,7 +1155,7 @@ async function quickNow() {
   try {
     const r = await fetch('/api/quick' + devQ(), { method: 'POST' });
     const d = await r.json();
-    if (!r.ok) toast(d.error); else toast(`Checked: ${d.held} still held after a GC · JS thread blocked ${d.pause ? d.pause.maxBlockMs : '?'} ms`);
+    if (!r.ok) toast(d.error); else toast(`Checked: ${d.held} still held after a GC · JS thread blocked ${d.pause ? num(d.pause.maxBlockMs) : '?'} ms`);
   } finally { st.quickRunning = false; mark(); }
 }
 async function confirmNow() {
@@ -1228,6 +1230,13 @@ function stateOf(dev: DevId, port?: number) {
 /** handle keeps its reload poller on itself (after bye). */
 type Poller = typeof handle & { polling?: ReturnType<typeof setInterval> };
 function handle(d: ServerMsg) {
+  // pause times are measured inside the app, which any device on Metro's network can be:
+  // they are only ever numbers here, never markup
+  const m = d as any;
+  if (m.pause) m.pause.maxBlockMs = ms(m.pause.maxBlockMs);
+  const st = m.report && m.report.stats;
+  if (st && st.appPause) st.appPause.maxBlockMs = ms(st.appPause.maxBlockMs);
+  if (m.report && m.report.native && m.report.native.dump) m.report.native.dump.pauseMs = ms(m.report.native.dump.pauseMs);
   if (d.type === 'auto') S.auto = d.on;
   else if (d.type === 'autoState') S.autoState = d.state;
   else if (d.type === 'ev') apply(d.ev);
