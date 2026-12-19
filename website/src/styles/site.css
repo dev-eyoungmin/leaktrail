@@ -84,6 +84,9 @@
 header.header { background-color: var(--sl-color-bg); border-bottom-color: var(--sl-color-hairline); }
 /* the divider only separates social links from the selects; hide it while there are none */
 header .social-icons:not(:has(a)) { display: none; }
+/* GitHub and npm icons: quiet gray like the other header controls, not the link blue */
+header .social-icons a { color: var(--sl-color-gray-3); }
+header .social-icons a:hover { color: var(--sl-color-white); }
 /* pages without a sidebar (the landing) have no menu on phones: keep language and theme in the header */
 @media (max-width: 50rem) {
   :root:not([data-has-sidebar]) header .right-group { display: flex; gap: 0.25rem; }

@@ -1,11 +1,11 @@
 ---
-// The landing's recorded session, tied to scrolling: scroll down and the real recording moves
-// forward, scroll up and it goes back. Four steps light up at the moments they happen in the
+// The landing's recorded session, played by itself while it is on screen (paused off screen),
+// holding the last frame for a moment before it starts again. Four steps light up at the moments they happen in the
 // recording. Beside them a "leak trail": the logo's drop runs down a dotted rail (the hero's dot
 // grid spacing) and lights the dots it passes; the recording's own events appear where they happen
 // (closed screen = ring, GC check = a dash across the rail, leak = a red dot that stays, like the
 // hero's three). Short decelerations only, no bounce. Reduced motion: the
-// recording is shown at its end, nothing is pinned.
+// recording is shown at its end and does not play.
 interface Props { src: string; title: string; caption?: string }
 const { src, title, caption } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -130,24 +130,26 @@ const steps = TEXT[lang] || TEXT.en;
     addEventListener('resize', () => { build(); show(last); });
     if (still) { story.classList.add('lt-still'); show(END); }
     else {
-      let want = 0, busy = false, shown = -1;
-      const progress = () => { const r = story.getBoundingClientRect(); return Math.max(0, Math.min(1, (innerHeight * 0.15 - r.top) / (r.height - innerHeight * 0.85))); };
-      const apply = async () => {
-        if (busy) return; busy = true;
-        const p = progress(), time = FROM + p * (END - FROM);
-        if (Math.abs(time - shown) > 0.05) { try { await player.seek(time); } catch {} shown = time; }
-        show(time); busy = false;
-        if (Math.abs(want - p) > 0.001) { want = p; requestAnimationFrame(apply); }
+      // the steps and the rail follow the player's clock; at the end, hold, then play again
+      let visible = false, ended = false, timer = 0;
+      const follow = async () => {
+        if (!visible) return;
+        try { const t = await player.getCurrentTime(); if (typeof t === 'number') show(ended ? END : Math.max(t, FROM)); } catch {}
+        requestAnimationFrame(follow);
       };
-      addEventListener('scroll', () => { want = progress(); requestAnimationFrame(apply); }, { passive: true });
-      setTimeout(apply, 300);
+      const again = async () => { ended = false; try { await player.seek(FROM); } catch {} if (visible) player.play(); };
+      player.addEventListener('ended', () => { ended = true; show(END); clearTimeout(timer); timer = setTimeout(again, 3000); });
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible) { if (!ended) player.play(); requestAnimationFrame(follow); } else player.pause();
+      }, { threshold: 0.35 }).observe(story);
     }
   }
 </script>
 
 <style is:global>
-  .lt-story { position: relative; height: 340vh; margin: 2rem 0 0; }
-  .lt-story-pin { position: sticky; top: max(calc(var(--sl-nav-height, 4rem) + 1rem), calc(50vh - 13rem)); display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem 2rem; align-items: start; }
+  .lt-story { position: relative; margin: 2rem 0 0; }
+  .lt-story-pin { display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem 2rem; align-items: start; }
   .lt-story .lt-term { margin: 0; }
   .lt-story .ap-overlay, .lt-story .ap-control-bar { display: none !important; }
   .lt-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4rem; }
@@ -184,10 +186,7 @@ const steps = TEXT[lang] || TEXT.en;
   .lt-trail .drop svg { display: block; width: 100%; height: 100%; fill: var(--sl-color-accent); transition: fill 0.25s ease-out; }
   .lt-trail .drop.r svg { fill: #e0484d; }
   @media (prefers-reduced-motion: reduce) { .lt-trail * { transition: none !important; } }
-  .lt-story.lt-still { height: auto; }
-  .lt-story.lt-still .lt-story-pin { position: static; }
   @media (max-width: 50rem) {
-    .lt-story { height: 300vh; }
     .lt-story-pin { grid-template-columns: 1fr; gap: 1rem; }
     .lt-steps { grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
     .lt-steps-wrap { padding-left: 0; padding-top: 1.5rem; }
