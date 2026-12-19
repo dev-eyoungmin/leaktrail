@@ -45,6 +45,12 @@ export default defineConfig({
         // Pretendard (OFL-1.1), self-hosted dynamic subset: only the pieces a page's characters need are downloaded
         { tag: 'link', attrs: { rel: 'stylesheet', href: base + '/fonts/pretendard/pretendardvariable-dynamic-subset.css' } },
         { tag: 'link', attrs: { rel: 'stylesheet', href: base + '/fonts/pretendard/latin.css' } },
+        // share card (X, Slack, Discord, ...): an absolute URL; made from brand/og/og.html by brand/og/render.sh
+        { tag: 'meta', attrs: { property: 'og:image', content: `${site}${base}/og.png` } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'leaktrail: find the line that keeps your screen alive. A leak path from the GC roots to App.tsx:66.' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: `${site}${base}/og.png` } },
       ],
       plugins: [starlightLlmsTxt({ projectName: 'leaktrail', description: 'Memory leak detection for React Native development builds (Hermes, Metro). A CLI with a live dashboard, heap-snapshot confirmation with file:line, an E2E wrapper and an MCP server. Install: npm i -D leaktrail.' })],
       expressiveCode: { defaultProps: { frame: 'none' } },

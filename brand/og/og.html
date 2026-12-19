@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- Share image for the docs site (1200x630). Render: brand/og/render.sh -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../website/public/fonts/pretendard/latin.css">
+<style>
+  :root { --ink: #141416; --gray: #5f5f66; --rule: #d9d9de; --paper: #f6f6f7; --red: #e5484d; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: 'LT Latin', -apple-system, sans-serif;
+    display: grid; grid-template-columns: 1fr 430px; column-gap: 40px;
+    padding: 72px 80px 72px 88px; overflow: hidden;
+  }
+  .left { display: flex; flex-direction: column; justify-content: space-between; }
+  .logo { height: 46px; width: auto; display: block; align-self: flex-start; }
+  h1 { font-size: 76px; line-height: 1.02; font-weight: 760; letter-spacing: -0.035em; max-width: 9.5em; }
+  .sub { max-width: none; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; font-size: 27px; line-height: 1.35; color: var(--gray); font-weight: 450; letter-spacing: -0.01em; }
+  .sub code {
+    font-family: 'SF Mono', ui-monospace, Menlo, monospace; font-size: 24px; color: var(--ink);
+    background: #fff; border: 1.5px solid var(--rule); border-radius: 8px; padding: 5px 12px;
+  }
+
+  /* the trail: the path leaktrail prints, from the GC roots down to the line that keeps the screen alive */
+  .trail { position: relative; align-self: center; padding: 6px 0 0 0; }
+  .drop { position: absolute; left: 4px; top: -46px; width: 24px; height: 34px; }
+  .trail ol { list-style: none; padding: 0; position: relative; }
+  .trail ol::before {
+    content: ''; position: absolute; left: 15px; top: -10px; height: 228px;
+    border-left: 3px dotted #b5b5bc;
+  }
+  .trail li {
+    position: relative; padding-left: 52px; height: 70px;
+    font-family: 'SF Mono', ui-monospace, Menlo, monospace; font-size: 25px; color: var(--gray);
+    display: flex; align-items: flex-start; line-height: 32px;
+  }
+  .trail li::before {
+    content: ''; position: absolute; left: 8px; top: 8px; width: 17px; height: 17px;
+    border-radius: 50%; background: var(--paper); border: 3px solid #9a9aa2;
+  }
+  .trail li.held { color: var(--ink); font-weight: 600; height: auto; flex-direction: column; }
+  .trail li.held::before { background: var(--red); border-color: var(--red); }
+  .culprit {
+    margin-top: 14px; font-size: 29px; font-weight: 650; color: #fff; background: var(--red);
+    border-radius: 10px; padding: 8px 16px; line-height: 1.2;
+  }
+</style>
+</head>
+<body>
+  <div class="left">
+    <img class="logo" src="../../website/src/assets/leaktrail-logo-black.svg" alt="leaktrail">
+    <h1>Find the line that keeps your screen alive.</h1>
+    <p class="sub"><span style="text-wrap: balance">Memory leak detection for React Native dev builds</span><code>npx leaktrail</code></p>
+  </div>
+  <div class="trail">
+    <svg class="drop" viewBox="23 19 18 28" aria-hidden="true"><path d="M32 20C36.2 25.88 40.68 31.2 40.68 38.2A8.68 8.68 0 1 1 23.32 38.2C23.32 31.2 27.8 25.88 32 20Z" fill="#9a9aa2"/></svg>
+    <ol>
+      <li>(GC roots)</li>
+      <li>AppState listener</li>
+      <li>setState</li>
+      <li class="held">ProfileScreen<span class="culprit">App.tsx:66</span></li>
+    </ol>
+  </div>
+</body>
+</html>
