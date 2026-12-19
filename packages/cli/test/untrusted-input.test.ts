@@ -35,6 +35,10 @@ test('bundle and source map URLs always point at the Metro leaktrail attached to
   assert.equal(onMetro('http://10.0.2.2:8081/index.map?platform=android', metro), 'http://127.0.0.1:8081/index.map?platform=android');
   assert.equal(onMetro('https://evil.example:9999/index.map', metro), 'http://127.0.0.1:8081/index.map');
   assert.equal(onMetro('data:application/json;base64,e30=', metro), 'data:application/json;base64,e30=');
+  // what fetch() would still read as another host: leading space, tab, newline
+  for (const u of [' http://evil.example:9/x.map', '\thttp://evil.example:9/x.map', '\nhttp://evil.example:9/x.map', 'http://evil.example:9/\nx.map'])
+    assert.equal(onMetro(u, metro), 'http://127.0.0.1:8081/x.map', JSON.stringify(u));
+  for (const u of ['javascript:alert(1)', 'file:///etc/passwd', 'ftp://evil.example/x', 'not a url']) assert.equal(onMetro(u, metro), null, u);
 });
 
 test('e2e control endpoint: a request with a foreign Host or Origin is refused', async () => {

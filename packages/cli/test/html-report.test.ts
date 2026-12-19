@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { htmlReport, messagesForReports } from '../src/lib/html-report.ts';
 
 const report = { schemaVersion: 1, app: { title: 'dev.example', device: 'iPhone' }, leaks: [{ id: 'L1', component: 'Ticker</script><b>x', type: 'timer' }], notLeaks: { keptByDevTools: [], reactTransient: [] }, stats: { snapshotBytes: 1 }, flow: { name: null } };
@@ -34,4 +35,14 @@ test('html report: the page knows it is saved, so it hides what needs a running 
   assert.match(h, /window\.__LT_SAVED__ = \{ at: SAVED, version: "0\.1\.0" \}/);
   assert.match(h, /classList\.add\('saved'\)/);
   assert.match(h, /\.saved #quick,\.saved #confirm/);
+});
+
+test('html report: a content security policy that runs only its own two scripts', () => {
+  const h = htmlReport(messagesForReports([report]));
+  const csp = (h.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/) || [])[1] || '';
+  assert.match(csp, /default-src 'none'/);
+  const scripts = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
+  assert.equal(scripts.length, 2);
+  for (const s of scripts) assert.ok(csp.includes(s), `${s} in ${csp}`);
+  assert.doesNotMatch(csp, /unsafe-inline'[^;]*script|script-src[^;]*unsafe/);
 });

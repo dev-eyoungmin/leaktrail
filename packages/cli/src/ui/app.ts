@@ -729,7 +729,7 @@ function workCard() {
   const w = S.work;
   const busy = w ? w.screens.filter((x) => x.updates > 0) : [];
   const many = w ? w.timers.filter((t) => t.file && t.running > 1) : [];
-  let h = `<div class="ct">Closed screens still working ${tip("Timers, subscriptions and setState that outlive their screen cost CPU and battery even when the memory is small.")}<span class="badge${busy.length || many.length ? ' red' : ''}">${w ? `${plural(busy.length, 'screen')} · ${w.intervalsRunning} setInterval running` : SAVED ? 'not recorded' : 'waiting for the app'}</span></div>`;
+  let h = `<div class="ct">Closed screens still working ${tip("Timers, subscriptions and setState that outlive their screen cost CPU and battery even when the memory is small.")}<span class="badge${busy.length || many.length ? ' red' : ''}">${w ? `${plural(busy.length, 'screen')} · ${num(w.intervalsRunning)} setInterval running` : SAVED ? 'not recorded' : 'waiting for the app'}</span></div>`;
   if (!w || (!busy.length && !many.length)) {
     $('work').html = h + `<div class="empty">Nothing keeps running after a screen closes. Timers, subscriptions and setState that outlive their screen show up here.</div>`;
     return;

@@ -4,10 +4,18 @@
 // Buttons that would ask leaktrail for something (Check now, Confirm, ignore) answer that this is a
 // saved report. No network requests: the file opens from disk, offline, and can be attached to CI.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { PAGE_HTML, readPageScript } from './paths.ts';
 
 /** JSON or script text safe inside <script>…</script>. */
 const inScript = (s: string) => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+
+// The page shows names that come from the app (components, screens, files), and the app is
+// whatever registered with Metro. Whatever slips into the markup cannot run code: only the
+// page's own script runs (the live page: /app.js; a saved file: its two scripts, by hash).
+const POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'";
+export const PAGE_CSP = `${POLICY}; script-src 'self'; connect-src 'self'`;
+const sha256 = (s: string) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
 
 /** @param messages what /events sent, the 'hello' message first */
 export function htmlReport(messages: object[], o: { savedAt?: number; version?: string; } = {}) {
@@ -29,7 +37,9 @@ export function htmlReport(messages: object[], o: { savedAt?: number; version?: 
 })();`;
   const tag = '<script src="/app.js"></script>';
   if (!page.includes(tag)) throw new Error('ui/index.html changed: no <script src="/app.js">');
-  return page.replace(tag, () => `<script>${inScript(shim)}</script>\n<script>${inScript(js)}</script>`);
+  const a = inScript(shim), b = inScript(js);
+  const csp = `<meta http-equiv="Content-Security-Policy" content="${POLICY}; script-src ${sha256(a)} ${sha256(b)}">`;
+  return page.replace('<head>\n', () => `<head>\n${csp}\n`).replace(tag, () => `<script>${a}</script>\n<script>${b}</script>`);
 }
 
 /**

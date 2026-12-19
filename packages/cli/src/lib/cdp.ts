@@ -157,34 +157,41 @@ async function bundleInfoNow(cdp: Cdp): Promise<BundleInfo|null> {
   await new Promise((r) => setTimeout(r, 300));
   await cdp.send('Debugger.disable');
   off();
-  // The app bundle is the first one loaded; Fast Refresh and lazy bundles add
-  // more scripts later (`modulesOnly=true`). Keep all of them: closures created
-  // by refreshed modules live in the later scripts.
-  const withMap = scripts.filter((s) => /\.bundle/.test(s.url) && s.sourceMapURL);
-  const main = withMap.find((s) => !/[?&]modulesOnly=true/.test(s.url)) || withMap[0];
-  if (!main) return null;
-  const toolScriptIds = scripts.filter((s) => /leaktrail-runtime/.test(s.url)).map((s) => Number(s.scriptId));
-  // the app names these URLs (a device on the network can name any host): fetch them from our Metro
+  // the app names these URLs (a device on the network can name any host): fetch them from our
+  // Metro; a script whose URLs cannot be read that way is left out
   const local = (u: string) => (cdp.metro ? onMetro(u, cdp.metro) : u.replace('localhost', '127.0.0.1'));
   const mapOf = (s: { url: string; sourceMapURL: string; }) => {
     let u = s.sourceMapURL;
-    if (!/^https?:|^data:/.test(u)) u = new URL(u, s.url).href;
+    try { if (!/^https?:|^data:/.test(u)) u = new URL(u, s.url).href; } catch { return null; }
     return local(u);
   };
+  const withMap = scripts
+    .filter((s) => /\.bundle/.test(s.url) && s.sourceMapURL)
+    .flatMap((s) => { const url = local(s.url), mapUrl = mapOf(s); return url && mapUrl ? [{ scriptId: s.scriptId, url, mapUrl }] : []; });
+  // The app bundle is the first one loaded; Fast Refresh and lazy bundles add
+  // more scripts later (`modulesOnly=true`). Keep all of them: closures created
+  // by refreshed modules live in the later scripts.
+  const main = withMap.find((s) => !/[?&]modulesOnly=true/.test(s.url)) || withMap[0];
+  if (!main) return null;
+  const toolScriptIds = scripts.filter((s) => /leaktrail-runtime/.test(s.url)).map((s) => Number(s.scriptId));
   return {
     scriptId: Number(main.scriptId),
     toolScriptIds,
-    url: local(main.url),
-    mapUrl: mapOf(main),
-    scripts: withMap.map((s) => ({ scriptId: Number(s.scriptId), url: local(s.url), mapUrl: mapOf(s), main: s === main })),
+    url: main.url,
+    mapUrl: main.mapUrl,
+    scripts: withMap.map((s) => ({ scriptId: Number(s.scriptId), url: s.url, mapUrl: s.mapUrl, main: s === main })),
   };
 }
 
 /** The same path and query on the given Metro (the app may name localhost, 10.0.2.2, a LAN
- * address or any other host). Inline (data:) source maps stay as they are. */
-export function onMetro(u: string, metro: { host: string; port: number }): string {
-  if (!/^https?:/i.test(u)) return u;
-  const x = new URL(u);
+ * address or any other host). Inline (data:) source maps stay as they are; any other kind of
+ * URL is null (the script is left out). */
+export function onMetro(u: string, metro: { host: string; port: number }): string | null {
+  // decide on the parsed URL, as fetch() reads it (it drops leading spaces, tabs and newlines)
+  let x: URL;
+  try { x = new URL(u); } catch { return null; }
+  if (x.protocol === 'data:') return x.href;
+  if (x.protocol !== 'http:' && x.protocol !== 'https:') return null;
   x.protocol = 'http:';
   x.hostname = metro.host;
   x.port = String(metro.port);

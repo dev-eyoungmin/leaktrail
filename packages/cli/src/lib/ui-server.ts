@@ -24,7 +24,7 @@ import { asError } from './errors.ts';
 import { PAGE_HTML, pkgUrl, readPageScript } from './paths.ts';
 import { fromThisMachine } from './local-only.ts';
 
-import { htmlReport } from './html-report.ts';
+import { htmlReport, PAGE_CSP } from './html-report.ts';
 import type { Cdp, CloseInfo } from './cdp.ts';
 import type { DevId, MemSample, MetroTarget, ServeUiOpts, ServerMsg, UiServer } from './types.ts';
 import type { AddressInfo } from 'node:net';
@@ -450,7 +450,7 @@ export async function serveUi({ port = 8081, ports = null, uiPort = 4410, open =
     const u = new URL(req.url || '/', 'http://x');
     const dev = u.searchParams.get('dev') || null; // which app (several: docs/33); none = the current one
     if (req.method === 'GET' && u.pathname === '/') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': PAGE_CSP });
       return res.end(fs.readFileSync(PAGE_HTML));
     }
     // which Metro this dashboard watches (the Expo DevTools plugin reuses a running one, F18)

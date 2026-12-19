@@ -22,6 +22,10 @@ test('dashboard: requests from other sites and other host names are refused', as
     const url = (ui.url as string), port = new URL(url).port;
     // its own page, by either local name, and clients that send no Origin (Node, curl)
     assert.equal(await send(`${url}/api/info`), 200);
+    // the page runs only its own script (/app.js): markup that slips into it cannot run code
+    const csp = await new Promise<string>((r) => http.get(`${url}/`, (res) => { res.resume(); r(String(res.headers['content-security-policy'] || '')); }));
+    assert.match(csp, /script-src 'self'(;|$)/);
+    assert.match(csp, /object-src 'none'/);
     assert.equal(await send(`${url}/api/info`, { headers: { host: `localhost:${port}` } }), 200);
     assert.equal(await send(`${url}/api/auto`, { method: 'POST', headers: { origin: url }, body: '{"on":false}' }), 200);
     assert.equal(await send(`${url}/api/auto`, { method: 'POST', headers: { origin: `http://localhost:${port}` }, body: '{"on":false}' }), 200);
