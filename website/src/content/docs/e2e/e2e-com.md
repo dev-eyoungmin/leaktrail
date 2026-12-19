@@ -50,7 +50,7 @@ The app stays where the last test left it, so call `leaktrailReset()` at the sta
 
 ## What a real run printed
 
-The example is in `examples/e2e/e2e-com/` in the repository (`e2e.config.ts`, `tests/leaks.e2e.ts`). It ran from that folder with `--root ../../../spike0/app`.
+The example is in `examples/e2e/e2e-com/` in the repository (`e2e.config.ts`, `tests/leaks.e2e.ts`). It ran from that folder with `--root ../../fixture-app`.
 
 | Run | Result |
 |---|---|

@@ -50,7 +50,7 @@ test('timer screen', async ({ screen }) => {
 
 ## 実際の実行で出力された内容 {#what-a-real-run-printed}
 
-例はリポジトリの `examples/e2e/e2e-com/` にあります（`e2e.config.ts`、`tests/leaks.e2e.ts`）。そのフォルダーから `--root ../../../spike0/app` を付けて実行しました。
+例はリポジトリの `examples/e2e/e2e-com/` にあります（`e2e.config.ts`、`tests/leaks.e2e.ts`）。そのフォルダーから `--root ../../fixture-app` を付けて実行しました。
 
 | 実行 | 結果 |
 |---|---|

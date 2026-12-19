@@ -50,7 +50,7 @@ test('timer screen', async ({ screen }) => {
 
 ## 一次真实运行打印的内容 {#what-a-real-run-printed}
 
-示例位于仓库的 `examples/e2e/e2e-com/` 中（`e2e.config.ts`、`tests/leaks.e2e.ts`）。它是在该文件夹中用 `--root ../../../spike0/app` 运行的。
+示例位于仓库的 `examples/e2e/e2e-com/` 中（`e2e.config.ts`、`tests/leaks.e2e.ts`）。它是在该文件夹中用 `--root ../../fixture-app` 运行的。
 
 | 运行 | 结果 |
 |---|---|

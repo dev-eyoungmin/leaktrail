@@ -50,7 +50,7 @@ test('timer screen', async ({ screen }) => {
 
 ## 실제 실행 출력 {#what-a-real-run-printed}
 
-예제는 저장소의 `examples/e2e/e2e-com/`에 있습니다(`e2e.config.ts`, `tests/leaks.e2e.ts`). 그 폴더에서 `--root ../../../spike0/app`으로 실행했습니다.
+예제는 저장소의 `examples/e2e/e2e-com/`에 있습니다(`e2e.config.ts`, `tests/leaks.e2e.ts`). 그 폴더에서 `--root ../../fixture-app`으로 실행했습니다.
 
 | 실행 | 결과 |
 |---|---|

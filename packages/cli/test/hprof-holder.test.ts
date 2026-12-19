@@ -1,4 +1,4 @@
-// Native holder kinds from real Android heap dump paths (spike0 anative screen,
+// Native holder kinds from real Android heap dump paths (fixture app, anative screen,
 // emulator API 36): what leaktrail names as the type and the holder.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

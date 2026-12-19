@@ -1,4 +1,4 @@
-// Leak fixtures 9–20 (docs/41 §4). Each screen leaks one way on purpose.
+// Leak fixtures 9–20. Each screen leaks one way on purpose.
 // fixtures.json says what leaktrail should report for each: type and line.
 // Keep the lines stable: the expected lines are in fixtures.json.
 import { useEffect, useState } from 'react';

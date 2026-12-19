@@ -44,7 +44,7 @@ test('chat screen', async () => {
 
 ## 実際の実行で出力された内容 {#what-a-real-run-printed}
 
-テストファイルはリポジトリの `spike0/app/e2e/leaks.test.js` です。2 つのテストがあります。問題のない画面を 3 回、次にタイマー画面を 3 回です。
+テストファイルはリポジトリの `examples/fixture-app/e2e/leaks.test.js` です。2 つのテストがあります。問題のない画面を 3 回、次にタイマー画面を 3 回です。
 
 | 実行 | 結果 |
 |---|---|
@@ -70,7 +70,7 @@ test('chat screen', async () => {
 
 ## iOS で使ったセットアップ {#setup-we-used-on-ios}
 
-`spike0/app/.detoxrc.js` の iOS の構成は、`npx expo run:ios --port 8092` で作ったシミュレーター向けの Debug ビルドを指しています。Detox はアプリの起動時に自身のフレームワークを追加するので、Detox のためにアプリを新しくビルドする必要はありませんでした。Detox の要件どおり、`applesimutils` を（Homebrew で）インストールしました。
+`examples/fixture-app/.detoxrc.js` の iOS の構成は、`npx expo run:ios --port 8092` で作ったシミュレーター向けの Debug ビルドを指しています。Detox はアプリの起動時に自身のフレームワークを追加するので、Detox のためにアプリを新しくビルドする必要はありませんでした。Detox の要件どおり、`applesimutils` を（Homebrew で）インストールしました。
 
 ```js
 apps: { 'ios.debug': { type: 'ios.app', binaryPath: 'ios/build/Build/Products/Debug-iphonesimulator/app.app' } },
@@ -98,7 +98,7 @@ configurations: { 'ios.sim.debug': { device: 'simulator', app: 'ios.debug' } },
    }
    ```
 4. `android/app/src/androidTest/java/<your package>/DetoxTest.java`（公式のセットアップどおり）。
-5. `.detoxrc.js` と `e2e/jest.config.js`。私たちのものは `spike0/app/` にあります。
+5. `.detoxrc.js` と `e2e/jest.config.js`。私たちのものは `examples/fixture-app/` にあります。
 
 <details>
 <summary>テストで Detox の同期をオフにしたのはなぜですか？</summary>

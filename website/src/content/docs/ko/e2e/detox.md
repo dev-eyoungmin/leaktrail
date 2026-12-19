@@ -44,7 +44,7 @@ test('chat screen', async () => {
 
 ## 실제 실행 출력 {#what-a-real-run-printed}
 
-테스트 파일은 저장소의 `spike0/app/e2e/leaks.test.js`입니다. 테스트가 두 개 있습니다. 깨끗한 화면을 3번, 그다음 타이머 화면을 3번 엽니다.
+테스트 파일은 저장소의 `examples/fixture-app/e2e/leaks.test.js`입니다. 테스트가 두 개 있습니다. 깨끗한 화면을 3번, 그다음 타이머 화면을 3번 엽니다.
 
 | 실행 | 결과 |
 |---|---|
@@ -70,7 +70,7 @@ test('chat screen', async () => {
 
 ## iOS에서 쓴 설정 {#setup-we-used-on-ios}
 
-`spike0/app/.detoxrc.js`의 iOS 구성은 `npx expo run:ios --port 8092`가 만든 시뮬레이터 Debug 빌드를 가리킵니다. Detox는 앱을 실행할 때 자체 프레임워크를 추가하므로, Detox를 위해 앱을 새로 빌드할 필요가 없었습니다. Detox가 요구하는 대로 `applesimutils`를 (Homebrew로) 설치했습니다.
+`examples/fixture-app/.detoxrc.js`의 iOS 구성은 `npx expo run:ios --port 8092`가 만든 시뮬레이터 Debug 빌드를 가리킵니다. Detox는 앱을 실행할 때 자체 프레임워크를 추가하므로, Detox를 위해 앱을 새로 빌드할 필요가 없었습니다. Detox가 요구하는 대로 `applesimutils`를 (Homebrew로) 설치했습니다.
 
 ```js
 apps: { 'ios.debug': { type: 'ios.app', binaryPath: 'ios/build/Build/Products/Debug-iphonesimulator/app.app' } },
@@ -98,7 +98,7 @@ configurations: { 'ios.sim.debug': { device: 'simulator', app: 'ios.debug' } },
    }
    ```
 4. 공식 설정대로 `android/app/src/androidTest/java/<your package>/DetoxTest.java`를 만듭니다.
-5. `.detoxrc.js`와 `e2e/jest.config.js`. 우리 파일은 `spike0/app/`에 있습니다.
+5. `.detoxrc.js`와 `e2e/jest.config.js`. 우리 파일은 `examples/fixture-app/`에 있습니다.
 
 <details>
 <summary>테스트는 왜 Detox 동기화를 껐나요?</summary>

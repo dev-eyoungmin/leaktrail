@@ -16,12 +16,14 @@ targets/
 docs/*.md
 .leaktrail/
 e2e-check.json
-# development harness and run records (spike0/app, the sample app, stays)
-spike0/*
-!spike0/app/
+# development harness and run records
+spike0/
 bench/results/
 examples/e2e/e2e-com/.e2e/
 
-# native build output of the sample app's local modules
-spike0/app/modules/*/android/build/
-spike0/app/modules/*/android/.cxx/
+# fixture app: native build output of its local modules, and AI tool settings
+examples/fixture-app/modules/*/android/build/
+examples/fixture-app/modules/*/android/.cxx/
+examples/fixture-app/AGENTS.md
+examples/fixture-app/CLAUDE.md
+examples/fixture-app/.claude/

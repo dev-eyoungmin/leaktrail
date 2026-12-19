@@ -1,4 +1,4 @@
-// Native layer on the iOS simulator (F2 spike): the dylib is loaded into the
+// Native layer on the iOS simulator: the dylib is loaded into the
 // app at launch with DYLD_INSERT_LIBRARIES. Nothing is added to the project.
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';

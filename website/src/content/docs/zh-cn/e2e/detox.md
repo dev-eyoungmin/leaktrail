@@ -44,7 +44,7 @@ test('chat screen', async () => {
 
 ## 一次真实运行打印的内容 {#what-a-real-run-printed}
 
-测试文件是仓库中的 `spike0/app/e2e/leaks.test.js`。它有两个测试：先打开干净页面 3 次，然后打开定时器页面 3 次。
+测试文件是仓库中的 `examples/fixture-app/e2e/leaks.test.js`。它有两个测试：先打开干净页面 3 次，然后打开定时器页面 3 次。
 
 | 运行 | 结果 |
 |---|---|
@@ -70,7 +70,7 @@ test('chat screen', async () => {
 
 ## 我们在 iOS 上使用的配置 {#setup-we-used-on-ios}
 
-`spike0/app/.detoxrc.js` 中的 iOS 配置指向 `npx expo run:ios --port 8092` 生成的模拟器 Debug 构建。Detox 在启动应用时会加入它自己的框架，因此应用不需要为 Detox 重新构建。按照 Detox 的要求，安装了 `applesimutils`（Homebrew）。
+`examples/fixture-app/.detoxrc.js` 中的 iOS 配置指向 `npx expo run:ios --port 8092` 生成的模拟器 Debug 构建。Detox 在启动应用时会加入它自己的框架，因此应用不需要为 Detox 重新构建。按照 Detox 的要求，安装了 `applesimutils`（Homebrew）。
 
 ```js
 apps: { 'ios.debug': { type: 'ios.app', binaryPath: 'ios/build/Build/Products/Debug-iphonesimulator/app.app' } },
@@ -98,7 +98,7 @@ configurations: { 'ios.sim.debug': { device: 'simulator', app: 'ios.debug' } },
    }
    ```
 4. `android/app/src/androidTest/java/<your package>/DetoxTest.java`，与官方配置相同。
-5. `.detoxrc.js` 和 `e2e/jest.config.js`。我们的版本在 `spike0/app/` 中。
+5. `.detoxrc.js` 和 `e2e/jest.config.js`。我们的版本在 `examples/fixture-app/` 中。
 
 <details>
 <summary>为什么测试关闭了 Detox 的同步？</summary>

@@ -1,0 +1,2 @@
+{ "name": "listener screen open/close", "setup": [{ "eval": "__spike_nav('home')", "wait": 500 }],
+  "visit": [{ "eval": "__spike_nav('listener')", "wait": 1200 }, { "eval": "__spike_nav('home')", "wait": 400 }] }

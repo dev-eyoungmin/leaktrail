@@ -15,12 +15,12 @@ module.exports = {
     },
     'ios.debug': {
       type: 'ios.app',
-      binaryPath: process.env.SPIKE0_IOS_APP || 'ios/build/Build/Products/Debug-iphonesimulator/app.app',
+      binaryPath: process.env.FIXTURE_IOS_APP || 'ios/build/Build/Products/Debug-iphonesimulator/app.app',
     },
   },
   devices: {
     emulator: { type: 'android.attached', device: { adbName: 'emulator-5554' } },
-    simulator: { type: 'ios.simulator', device: process.env.SPIKE0_IOS_UDID ? { id: process.env.SPIKE0_IOS_UDID } : { type: 'iPhone 18 Pro' } },
+    simulator: { type: 'ios.simulator', device: process.env.FIXTURE_IOS_UDID ? { id: process.env.FIXTURE_IOS_UDID } : { type: 'iPhone 18 Pro' } },
   },
   configurations: {
     'android.att.debug': { device: 'emulator', app: 'android.debug' },

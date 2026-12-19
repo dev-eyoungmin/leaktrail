@@ -1,4 +1,4 @@
-// leaktrail native layer (F2), iOS simulator spike.
+// leaktrail native layer for the iOS simulator.
 // Loaded into a development app at launch with DYLD_INSERT_LIBRARIES: nothing
 // is added to the app's project. Watches Fabric component views that React
 // Native deleted and reports the ones that stay alive.

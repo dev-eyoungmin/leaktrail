@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// leaktrail performance benchmark (reproducible). Drives the spike0 app over
+// leaktrail performance benchmark (reproducible). Drives the fixture app (examples/fixture-app) over
 // Metro's debugger connection; no app UI interaction needed.
 //   node bench/perf.mjs [--port 8090] [--rounds 2] [--session 45000]   (after `npm run build:cli`)
 // Phases:
@@ -134,11 +134,11 @@ async function runFlow(flow) {
   const json = path.join(root, 'bench/results', `proof-${flow}.json`);
   const t0 = Date.now();
   try {
-    execFileSync('node', [path.join(root, 'packages/cli/dist/bin/leaktrail.js'), 'run', '--flow', path.join(root, 'spike0/flows', `${flow}.json`), '--port', String(PORT), '--root', path.join(root, 'spike0/app'), '--json', json], { stdio: 'ignore' });
+    execFileSync('node', [path.join(root, 'packages/cli/dist/bin/leaktrail.js'), 'run', '--flow', path.join(root, 'examples/fixture-app/flows', `${flow}.json`), '--port', String(PORT), '--root', path.join(root, 'examples/fixture-app'), '--json', json], { stdio: 'ignore' });
   } catch {} // exit code 1 = leaks found
   const wall = Date.now() - t0;
   const rep = JSON.parse(fs.readFileSync(json, 'utf8'));
-  const flowDef = JSON.parse(fs.readFileSync(path.join(root, 'spike0/flows', `${flow}.json`), 'utf8'));
+  const flowDef = JSON.parse(fs.readFileSync(path.join(root, 'examples/fixture-app/flows', `${flow}.json`), 'utf8'));
   const scripted = (flowDef.visit || []).reduce((a, s) => a + (s.wait || 0), 0) * 3 + (flowDef.setup || []).reduce((a, s) => a + (s.wait || 0), 0);
   c.close();
   c = await connect({ port: PORT, device: args.device });

@@ -1,7 +1,7 @@
-# The repository's test app (spike0): open the timer screen 3 times, then let
+# The repository's test app (examples/fixture-app): open the timer screen 3 times, then let
 # leaktrail judge while the app is still running. Expected: the step fails
 # with the timer leak (TickerBadge, App.tsx:10).
-# Run from the app folder (spike0/app), so leaktrail knows which files are the app:
+# Run from the app folder (examples/fixture-app), so leaktrail knows which files are the app:
 #   leaktrail e2e --port 8092 --visits 3 -- maestro test ../../examples/e2e/maestro/timer-leak.yaml
 appId: dev.leaktrail.spike0
 ---

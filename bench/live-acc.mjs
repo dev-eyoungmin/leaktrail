@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Live/watch-mode accuracy on spike0: no snapshot. Per flow: fresh app, inject,
+// Live/watch-mode accuracy on the fixture app (examples/fixture-app): no snapshot. Per flow: fresh app, inject,
 // open the screen, go home, let the app render + run its own GCs, then read
 // what the live signals say (active / suspect / kept-by-DevTools).
 //   node bench/live-acc.mjs [--port 8090]   (after `npm run build:cli`)

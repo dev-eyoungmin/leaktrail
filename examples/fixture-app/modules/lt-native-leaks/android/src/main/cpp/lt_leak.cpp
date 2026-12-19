@@ -1,4 +1,4 @@
-// Test fixture for leaktrail's native attribution (docs/32): C++ memory a
+// Test fixture for leaktrail's native attribution: C++ memory a
 // native module keeps on every call (leak) and C++ memory it frees (control).
 #include <jni.h>
 #include <cstdlib>

@@ -1,0 +1,2 @@
+{ "name": "selected row (1 of 500) open/close", "setup": [{ "eval": "__spike_nav('home')", "wait": 500 }],
+  "visit": [{ "eval": "__spike_nav('selrow')", "wait": 1200 }, { "eval": "__spike_nav('home')", "wait": 400 }] }

@@ -44,7 +44,7 @@ test('chat screen', async () => {
 
 ## What a real run printed
 
-The test file is `spike0/app/e2e/leaks.test.js` in the repository. It has two tests: the clean screen 3 times, then the timer screen 3 times.
+The test file is `examples/fixture-app/e2e/leaks.test.js` in the repository. It has two tests: the clean screen 3 times, then the timer screen 3 times.
 
 | Run | Result |
 |---|---|
@@ -70,7 +70,7 @@ The first of the 4 runs under `leaktrail e2e`, right after the setup, exited aft
 
 ## Setup we used on iOS
 
-The iOS configuration in `spike0/app/.detoxrc.js` points at the simulator Debug build that `npx expo run:ios --port 8092` made. Detox adds its own framework when it launches the app, so the app did not need a new build for Detox. `applesimutils` was installed (Homebrew), as Detox requires.
+The iOS configuration in `examples/fixture-app/.detoxrc.js` points at the simulator Debug build that `npx expo run:ios --port 8092` made. Detox adds its own framework when it launches the app, so the app did not need a new build for Detox. `applesimutils` was installed (Homebrew), as Detox requires.
 
 ```js
 apps: { 'ios.debug': { type: 'ios.app', binaryPath: 'ios/build/Build/Products/Debug-iphonesimulator/app.app' } },
@@ -98,7 +98,7 @@ This is what the run above needed. Follow the [official project setup](https://w
    }
    ```
 4. `android/app/src/androidTest/java/<your package>/DetoxTest.java`, as in the official setup.
-5. `.detoxrc.js` and `e2e/jest.config.js`. Ours are in `spike0/app/`.
+5. `.detoxrc.js` and `e2e/jest.config.js`. Ours are in `examples/fixture-app/`.
 
 <details>
 <summary>Why did the test turn off Detox synchronization?</summary>

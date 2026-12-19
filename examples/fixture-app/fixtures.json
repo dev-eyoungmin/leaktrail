@@ -1,0 +1,37 @@
+{
+  "about": "JS leak fixtures: what leaktrail must report after opening and closing each screen. file:line (relative to this folder) is the culprit leaktrail should name; type is what we expect, checked separately.",
+  "native": {
+    "about": "Android native fixtures (modules/lt-native-leaks, screen anative): views React Native deleted that native code still holds. Each must be found once per visit with this type and holder; the 5 plain views (testID Plain0-4) must not be.",
+    "screen": "anative",
+    "platforms": ["android"],
+    "views": [
+      { "testID": "StaticLeak", "type": "native-static", "holder": "expo.modules.ltnativeleaks.LtViewRegistry .static views" },
+      { "testID": "ListenerLeak", "type": "native-listener", "holder": "expo.modules.ltnativeleaks.LtEventBus .static listeners" },
+      { "testID": "HandlerLeak", "type": "native-handler", "holder": "expo.modules.ltnativeleaks.LtNativeLeaksView .Handler.post callback (still queued)" },
+      { "testID": "ThreadLeak", "type": "native-thread", "holder": "thread \"lt-leak-thread\" .running code (a local variable)" },
+      { "testID": "ObserverLeak", "type": "native-listener", "holder": "android.view.ViewTreeObserver .mOnGlobalLayoutListeners" }
+    ]
+  },
+  "js": [
+    { "screen": "timer", "component": "TickerBadge", "file": "App.tsx", "line": 10, "type": "timer" },
+    { "screen": "store", "component": "StoreCounter", "file": "App.tsx", "line": 27, "type": "subscription" },
+    { "screen": "wrong", "component": "WrongCleanupCounter", "file": "App.tsx", "line": 46, "type": "subscription" },
+    { "screen": "listener", "component": "AppStateBadge", "file": "App.tsx", "line": 66, "type": "event-listener" },
+    { "screen": "global", "component": "LastSetterLabel", "file": "App.tsx", "line": 80, "type": "global-reference" },
+    { "screen": "hook", "component": "ClockLabel", "file": "src/hooks.ts", "line": 7, "type": "timer" },
+    { "screen": "heavy", "component": "HeavyFeed", "file": "App.tsx", "line": 118, "type": "subscription" },
+    { "screen": "selrow", "component": "SelectableRow", "file": "App.tsx", "line": 213, "type": "subscription" },
+    { "screen": "f09", "component": "KeyboardLeak", "file": "src/fixtures.tsx", "line": 11, "type": "event-listener" },
+    { "screen": "f10", "component": "DimensionsLeak", "file": "src/fixtures.tsx", "line": 19, "type": "event-listener" },
+    { "screen": "f11", "component": "EmitterLeak", "file": "src/fixtures.tsx", "line": 27, "type": "event-listener" },
+    { "screen": "f12", "component": "RafLeak", "file": "src/fixtures.tsx", "line": 35, "type": "timer" },
+    { "screen": "f13", "component": "PollLeak", "file": "src/fixtures.tsx", "line": 44, "type": "timer" },
+    { "screen": "f14", "component": "CacheLeak", "file": "src/fixtures.tsx", "line": 54, "type": "subscription" },
+    { "screen": "f15", "component": "RegistryLeak", "file": "src/fixtures.tsx", "line": 64, "type": "subscription" },
+    { "screen": "f16", "component": "BusLeak", "file": "src/fixtures.tsx", "line": 78, "type": "subscription" },
+    { "screen": "f17", "component": "AnimatedListenerLeak", "file": "src/fixtures.tsx", "line": 87, "type": "subscription" },
+    { "screen": "f18", "component": "AppearanceLeak", "file": "src/fixtures.tsx", "line": 95, "type": "event-listener" },
+    { "screen": "f19", "component": "GlobalCallbackLeak", "file": "src/fixtures.tsx", "line": 103, "type": "global-reference" },
+    { "screen": "f20", "component": "BackHandlerLeak", "file": "src/fixtures.tsx", "line": 111, "type": "event-listener", "platforms": ["android"], "note": "BackHandler.ios.js keeps no listener: nothing leaks on iOS" }
+  ]
+}

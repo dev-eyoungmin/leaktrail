@@ -1,0 +1,8 @@
+{ "name": "all screens", "setup": [{ "eval": "__spike_nav('home')", "wait": 500 }],
+  "visit": [
+    { "eval": "__spike_nav('timer')", "wait": 800 }, { "eval": "__spike_nav('store')", "wait": 800 },
+    { "eval": "__spike_nav('wrong')", "wait": 800 }, { "eval": "__spike_nav('listener')", "wait": 800 },
+    { "eval": "__spike_nav('global')", "wait": 800 }, { "eval": "__spike_nav('hook')", "wait": 800 },
+    { "eval": "__spike_nav('async')", "wait": 800 }, { "eval": "__spike_nav('clean')", "wait": 800 },
+    { "eval": "__spike_nav('big')", "wait": 1200 }, { "eval": "__spike_nav('bigstate')", "wait": 1200 },
+    { "eval": "__spike_nav('home')", "wait": 500 } ] }

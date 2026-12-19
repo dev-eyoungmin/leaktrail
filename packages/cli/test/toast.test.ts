@@ -10,7 +10,7 @@ import { formatReport } from '../src/lib/format.ts';
 const L = (component: string, type: string, file: string, line: number) => ({ component, type, culprit: { file, line } });
 
 test('one line for the first leak, and how many more', () => {
-  assert.deepEqual(toastText([L('TickerBadge', 'timer', 'spike0/app/App.tsx', 10)]), { name: 'TickerBadge', rest: ' is leaking (timer) · App.tsx:10' });
+  assert.deepEqual(toastText([L('TickerBadge', 'timer', 'examples/fixture-app/App.tsx', 10)]), { name: 'TickerBadge', rest: ' is leaking (timer) · App.tsx:10' });
   assert.equal(toastText([L('A', 'timer', 'src/a.tsx', 3), L('B', 'subscription', 'src/b.tsx', 4), L('C', 'timer', 'src/c.tsx', 5)]).rest, ' is leaking (timer) · a.tsx:3 · +2 more');
 });
 

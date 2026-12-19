@@ -3,7 +3,7 @@
 `leaktrail-ui.cast` is a real `leaktrail` session in asciicast v2 format, replayed on the site
 by asciinema-player (text, not video). Not used by any page now (the site shows the iOS one);
 kept up to date with the terminal UI. Re-recorded 2026-12-18 in a 100×24 pseudo-terminal:
-`leaktrail ui --port 8092 --no-open` against the repository's test app (spike0) on an Android
+`leaktrail ui --port 8092 --no-open` against the repository's test app (examples/fixture-app) on an Android
 emulator (Pixel 9 Pro Fold, unfolded, API 36), with the app's tabs tapped through adb (timer ×3,
 clean ×1, listener ×2), then `c` (check now) and `s` (confirm). The file ends where `q` was
 pressed (the exit screen is cut). Nothing else was edited: the taps and keys were sent on a fixed

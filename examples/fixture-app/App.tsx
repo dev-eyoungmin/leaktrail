@@ -368,7 +368,7 @@ function ImagesScreen() {
 }
 Object.assign(SCREENS, { growth: GrowthScreen, images: ImagesScreen });
 
-// ---- native module memory (Android debug build, docs/32) ----
+// ---- native module memory (Android debug build) ----
 // On every visit the C++ part of a native module keeps 512 KB (never freed) and
 // uses 512 KB of scratch memory it frees, and keeps 2,000 small objects of 64 B.
 const LtNativeMod = requireOptionalNativeModule<{ nativeKeep(kb: number): void; nativeScratch(kb: number): void; nativeKeepSmall(count: number, bytes: number): void }>('LtNativeLeaks');
@@ -382,6 +382,6 @@ function NativeMemScreen() {
 }
 Object.assign(SCREENS, { nativemem: NativeMemScreen });
 
-// ---- leak fixtures 9–20 (docs/41 §4) ----
+// ---- leak fixtures 9–20 (src/fixtures.tsx) ----
 import { FIXTURES } from './src/fixtures';
 Object.assign(SCREENS, FIXTURES);
