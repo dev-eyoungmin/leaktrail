@@ -21,3 +21,7 @@ spike0/*
 !spike0/app/
 bench/results/
 examples/e2e/e2e-com/.e2e/
+
+# native build output of the sample app's local modules
+spike0/app/modules/*/android/build/
+spike0/app/modules/*/android/.cxx/
