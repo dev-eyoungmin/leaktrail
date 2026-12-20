@@ -1,6 +1,6 @@
 {
   "name": "leaktrail",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Memory leak detection for React Native development builds (Hermes, Metro): finds closed screens still in memory and shows what holds them, down to file:line.",
   "keywords": [
     "react-native",
