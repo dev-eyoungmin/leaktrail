@@ -10,7 +10,7 @@ leaktrail finds memory leaks in React Native **development builds**. It works wi
 You use your app as usual, or you run your E2E tests. leaktrail notices screens that were closed but are still in memory. Then it confirms each one with a heap snapshot and tells you who holds it, down to `file:line`.
 
 :::caution[Status]
-leaktrail is version **0.1.0**, an early release. Install it from npm: `npm i -D leaktrail`. See [Install](/getting-started/install/).
+leaktrail is version **0.1.x**, an early release. Install it from npm: `npm i -D leaktrail`. See [Install](/getting-started/install/).
 
 It works on iOS simulators and Android emulators with Hermes development builds. It has been checked on real apps, but not on physical devices and not on a large set of apps. See [Limitations](/concepts/limitations/).
 :::

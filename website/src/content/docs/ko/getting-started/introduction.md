@@ -10,7 +10,7 @@ leaktrail은 React Native **개발 빌드**에서 메모리 누수를 찾습니�
 평소처럼 앱을 쓰거나 E2E 테스트를 실행하면 됩니다. leaktrail은 닫혔는데도 메모리에 남아 있는 화면을 알아챕니다. 그런 다음 힙 스냅샷으로 하나씩 확인하고, 누가 그 화면을 붙잡고 있는지 `file:line`까지 알려 줍니다.
 
 :::caution[상태]
-leaktrail은 버전 **0.1.0**인 초기 릴리스입니다. npm에서 `npm i -D leaktrail`로 설치합니다. [설치](/ko/getting-started/install/)를 참고하세요.
+leaktrail은 버전 **0.1.x**인 초기 릴리스입니다. npm에서 `npm i -D leaktrail`로 설치합니다. [설치](/ko/getting-started/install/)를 참고하세요.
 
 Hermes 개발 빌드를 쓰는 iOS 시뮬레이터와 Android 에뮬레이터에서 동작합니다. 실제 앱에서 확인했지만, 실기기와 많은 수의 앱에서는 확인하지 않았습니다. [한계](/ko/concepts/limitations/)를 참고하세요.
 :::

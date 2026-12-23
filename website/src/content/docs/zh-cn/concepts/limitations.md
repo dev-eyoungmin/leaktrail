@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-leaktrail 的版本是 0.1.0，是早期版本。本页列出它已知的限制。
+leaktrail 的版本是 0.1.x，是早期版本。本页列出它已知的限制。
 
 ## 运行环境 {#where-it-runs}
 

@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-leaktrail is version 0.1.0, an early release. This page lists its known limits.
+leaktrail is version 0.1.x, an early release. This page lists its known limits.
 
 ## Where it runs
 

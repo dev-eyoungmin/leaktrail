@@ -7,7 +7,7 @@ sidebar:
 
 `leaktrail check --json out.json` 把完整报告写成 JSON。`leaktrail run --json` 写出相同的结构。`leaktrail e2e --json` 在只运行了一次检查时写出一份报告，运行了多次检查时写出一个报告**数组**。
 
-报告带有 `"schemaVersion": 1`。leaktrail 还是早期版本（0.1.0），所以结构仍可能变化。
+报告带有 `"schemaVersion": 1`。leaktrail 还是早期版本（0.1.x），所以结构仍可能变化。
 
 :::note
 本页列出的是代码目前生成的字段（`packages/cli/src/lib/analyze.ts`、`core.ts`、`growth.ts`、`memory.ts`、`native-heap.ts`）。只用于调试 leaktrail 本身的字段没有列出。

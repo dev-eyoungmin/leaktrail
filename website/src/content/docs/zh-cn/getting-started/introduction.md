@@ -10,7 +10,7 @@ leaktrail 在 React Native **开发构建**中查找内存泄漏。它适用于�
 你像平常一样使用应用，或者运行 E2E 测试。leaktrail 会注意到已经关闭但仍留在内存中的页面。然后它用堆快照逐一确认，并告诉你是谁持有它，精确到 `file:line`。
 
 :::caution[状态]
-leaktrail 的版本是 **0.1.0**，是早期版本。用 `npm i -D leaktrail` 从 npm 安装。参见[安装](/zh-cn/getting-started/install/)。
+leaktrail 的版本是 **0.1.x**，是早期版本。用 `npm i -D leaktrail` 从 npm 安装。参见[安装](/zh-cn/getting-started/install/)。
 
 它可以在使用 Hermes 开发构建的 iOS 模拟器和 Android 模拟器上工作。它已在真实应用上检验过，但没有在真机上检验，也没有在大量应用上检验。参见[限制](/zh-cn/concepts/limitations/)。
 :::

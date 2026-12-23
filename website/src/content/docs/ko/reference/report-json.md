@@ -7,7 +7,7 @@ sidebar:
 
 `leaktrail check --json out.json`은 전체 리포트를 JSON으로 씁니다. `leaktrail run --json`도 같은 구조로 씁니다. `leaktrail e2e --json`은 검사가 한 번 실행됐으면 리포트 하나를, 여러 번 실행됐으면 리포트의 **배열**을 씁니다.
 
-리포트에는 `"schemaVersion": 1`이 있습니다. leaktrail은 초기 릴리스(0.1.0)이므로 구조는 아직 바뀔 수 있습니다.
+리포트에는 `"schemaVersion": 1`이 있습니다. leaktrail은 초기 릴리스(0.1.x)이므로 구조는 아직 바뀔 수 있습니다.
 
 :::note
 이 페이지는 현재 코드가 만드는 필드를 나열합니다(`packages/cli/src/lib/analyze.ts`, `core.ts`, `growth.ts`, `memory.ts`, `native-heap.ts`). leaktrail 자체 디버깅에만 쓰는 필드는 뺐습니다.

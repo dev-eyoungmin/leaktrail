@@ -10,7 +10,7 @@ leaktrail は React Native の**開発ビルド**でメモリリークを見つ�
 いつもどおりアプリを使うか、E2E テストを実行するだけです。leaktrail は、閉じたのにメモリに残っている画面に気づきます。そして、それぞれをヒープスナップショットで確認し、誰が保持しているのかを `file:line` まで示します。
 
 :::caution[ステータス]
-leaktrail のバージョンは **0.1.0** で、初期リリースです。npm から `npm i -D leaktrail` でインストールします。[インストール](/ja/getting-started/install/)を参照してください。
+leaktrail のバージョンは **0.1.x** で、初期リリースです。npm から `npm i -D leaktrail` でインストールします。[インストール](/ja/getting-started/install/)を参照してください。
 
 Hermes の開発ビルドを使う iOS シミュレーターと Android エミュレーターで動作します。実際のアプリで確認していますが、実機では確認しておらず、多数のアプリでの確認もしていません。[制限事項](/ja/concepts/limitations/)を参照してください。
 :::

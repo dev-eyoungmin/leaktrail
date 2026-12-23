@@ -7,7 +7,7 @@ sidebar:
 
 `leaktrail check --json out.json` writes the full report as JSON. `leaktrail run --json` writes the same shape. `leaktrail e2e --json` writes one report when one check ran, and an **array** of reports when several checks ran.
 
-The report has `"schemaVersion": 1`. leaktrail is 0.1.0, an early release, so the shape can still change.
+The report has `"schemaVersion": 1`. leaktrail is 0.1.x, an early release, so the shape can still change.
 
 :::note
 This page lists the fields the code builds today (`packages/cli/src/lib/analyze.ts`, `core.ts`, `growth.ts`, `memory.ts`, `native-heap.ts`). Fields used only for debugging leaktrail itself are left out.

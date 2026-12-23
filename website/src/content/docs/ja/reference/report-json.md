@@ -7,7 +7,7 @@ sidebar:
 
 `leaktrail check --json out.json` は完全なレポートを JSON で書き出します。`leaktrail run --json` も同じ形で書き出します。`leaktrail e2e --json` は、チェックが 1 回ならレポートを 1 つ、複数回ならレポートの**配列**を書き出します。
 
-レポートには `"schemaVersion": 1` が入っています。leaktrail は初期リリース（0.1.0）なので、形はまだ変わる可能性があります。
+レポートには `"schemaVersion": 1` が入っています。leaktrail は初期リリース（0.1.x）なので、形はまだ変わる可能性があります。
 
 :::note
 このページは、現在のコード（`packages/cli/src/lib/analyze.ts`、`core.ts`、`growth.ts`、`memory.ts`、`native-heap.ts`）が組み立てるフィールドを載せています。leaktrail 自身のデバッグだけに使うフィールドは省いています。

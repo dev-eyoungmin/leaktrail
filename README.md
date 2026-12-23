@@ -28,7 +28,7 @@ leaktrail confirms each leak with a heap snapshot and shows the line that holds 
 <br>
 
 > [!NOTE]
-> **0.1.0 is an early release.** It works with Hermes development builds on iOS simulators and Android emulators. It has been checked on real apps, but not yet on physical devices or on a large set of apps. See [Limitations](#limitations).
+> **0.1.x is an early release.** It works with Hermes development builds on iOS simulators and Android emulators. It has been checked on real apps, but not yet on physical devices or on a large set of apps. See [Limitations](#limitations).
 
 ## Quick start
 
