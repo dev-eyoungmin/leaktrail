@@ -61,7 +61,7 @@ node dist/bin/leaktrail.js --help
 ## 检查安装 {#check-the-install}
 
 ```sh
-npx leaktrail --version     # prints the version, e.g. 0.1.1
+npx leaktrail --version     # prints the version, e.g. 0.1.2
 npx leaktrail --help        # lists every command and flag
 ```
 

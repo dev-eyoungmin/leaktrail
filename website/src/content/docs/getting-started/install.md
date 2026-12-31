@@ -61,7 +61,7 @@ See [Development](/contributing/development/).
 ## Check the install
 
 ```sh
-npx leaktrail --version     # prints the version, e.g. 0.1.1
+npx leaktrail --version     # prints the version, e.g. 0.1.2
 npx leaktrail --help        # lists every command and flag
 ```
 
